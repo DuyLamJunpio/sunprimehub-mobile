@@ -8,6 +8,8 @@ import '../../core/preferences.dart';
 import '../../data/hub_repository.dart';
 import '../../core/widgets/sun_profile_portrait.dart';
 import '../cases/my_cases_page.dart';
+import '../cases/case_flow_page.dart';
+import '../../core/widgets/sun_widgets.dart';
 import '../dashboard/dashboard_page.dart';
 import '../notifications/notifications_page.dart';
 import '../schedule/schedule_page.dart';
@@ -59,6 +61,37 @@ class _AppShellState extends State<AppShell> {
     }
   }
 
+  void _openCases() => _openSubpage(
+        'Hồ sơ dịch vụ',
+        MyCasesPage(repository: widget.repository, onCase: _openCase),
+      );
+
+  void _openCase(CaseSummary item) => _openCaseCode(item.code);
+
+  void _openCaseCode(String code) => _openSubpage('Chi tiết hồ sơ',
+      CaseFlowPage(repository: widget.repository, code: code));
+
+  void _openTask(TaskItem task) {
+    if (task.caseCode.isNotEmpty) {
+      _openCaseCode(task.caseCode);
+    } else {
+      SunBottomSheet.show<void>(_navigators[_tab]!.currentContext!,
+          title: task.title, child: Text(task.status.label));
+    }
+  }
+
+  void _openSubpage(String title, Widget body) => _open(Builder(
+        builder: (context) => Scaffold(
+          appBar: HubTopBar(
+            title: Text(title, maxLines: 1, overflow: TextOverflow.ellipsis),
+            onBack: () => Navigator.of(context).pop(),
+            onAI: _openAI,
+            onAlerts: _openAlerts,
+          ),
+          body: body,
+        ),
+      ));
+
   void _openAI() =>
       _open(Scaffold(appBar: AppBar(title: const Text('Trợ lý AI'))));
 
@@ -69,20 +102,22 @@ class _AppShellState extends State<AppShell> {
             repository: widget.repository,
             onWork: () => _switchTab(HubTab.work),
             onCalendar: () => _switchTab(HubTab.calendar),
-            onCases: () => _open(MyCasesPage(onOpenPath: _openWeb)),
-            onTask: (task) => _openWeb(task.webPath),
+            onCases: _openCases,
+            onCase: _openCase,
+            onTask: _openTask,
             onWeb: _openWeb,
           ),
         HubTab.work => MyTasksPage(
             repository: widget.repository,
-            onTask: (task) => _openWeb(task.webPath),
-            onCase: (item) => _openWeb(item.webPath),
-            onCases: () => _open(MyCasesPage(onOpenPath: _openWeb)),
+            onTask: _openTask,
+            onCase: _openCase,
+            onCases: _openCases,
             onApprovals: () => _openWeb('/de-nghi-thanh-toan'),
           ),
         HubTab.calendar => SchedulePage(onOpenPath: _openWeb),
         HubTab.inbox => const SizedBox.expand(),
-        HubTab.more => MyCasesPage(onOpenPath: _openWeb),
+        HubTab.more =>
+          MyCasesPage(repository: widget.repository, onCase: _openCase),
       };
 
   Widget _root(HubTab tab) => Scaffold(

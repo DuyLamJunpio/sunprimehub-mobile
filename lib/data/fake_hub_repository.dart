@@ -154,6 +154,60 @@ class FakeHubRepository implements HubRepository {
     ];
   }
 
+  @override
+  Future<CaseDetail?> caseDetail(String code) async {
+    final cases = await myCases();
+    final index = cases.indexWhere((item) => item.code == code);
+    if (index < 0) return null;
+    final summary = cases[index];
+    const stages = [
+      [
+        'Tiếp nhận thông tin',
+        'Kiểm tra giấy tờ',
+        'Soạn hồ sơ',
+        'Khách ký hồ sơ',
+        'Nộp và nhận kết quả',
+        'Bàn giao'
+      ],
+      ['Nhận chứng từ', 'Kiểm tra số liệu', 'Nộp tờ khai'],
+      ['Tiếp nhận thông tin', 'Chuẩn bị hồ sơ', 'Nộp và bàn giao'],
+    ];
+    return CaseDetail(
+      summary: summary,
+      steps: [
+        for (final (step, title) in stages[index].indexed)
+          CaseStep(
+            title: title,
+            state: step < summary.completedSteps
+                ? CaseStepState.done
+                : step == summary.completedSteps
+                    ? CaseStepState.current
+                    : CaseStepState.upcoming,
+            subtitle: step < summary.completedSteps
+                ? (step == 0 ? 'Minh Anh · 21/12' : 'Quốc Bảo · 22/12')
+                : step == summary.completedSteps
+                    ? [
+                        'Minh Anh · Hạn 10:30 hôm nay',
+                        'Minh Anh · Hạn 14:00 hôm nay',
+                        'Chưa phân công · Hạn tính khi giao'
+                      ][index]
+                    : 'Chưa tới lượt',
+            blocker: summary.blocked && step == summary.completedSteps
+                ? 'Bổ sung CCCD người đại diện'
+                : null,
+            paid: index == 0 && step == 1 ? 5500000 : null,
+            paymentSequence: index == 0 && step == 1 ? 1 : null,
+          ),
+      ],
+      history: [
+        for (final title
+            in stages[index].take(summary.completedSteps).toList().reversed)
+          'Hoàn thành · $title',
+        'Khởi tạo hồ sơ',
+      ],
+    );
+  }
+
   List<NotificationItem> _seedNotifications() => [
         NotificationItem(
           id: 1,

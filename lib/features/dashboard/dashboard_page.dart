@@ -5,9 +5,14 @@ import '../../core/widgets/sun_content.dart';
 import '../../core/widgets/sun_widgets.dart';
 import '../../data/hub_repository.dart';
 import '../tasks/task_row.dart';
+import '../cases/case_row.dart';
 import 'dashboard_art.dart';
 
-typedef _DashboardData = ({List<TaskItem> tasks, List<ScheduleEntry> schedule});
+typedef _DashboardData = ({
+  List<TaskItem> tasks,
+  List<ScheduleEntry> schedule,
+  List<CaseSummary> cases
+});
 
 class DashboardPage extends StatefulWidget {
   const DashboardPage({
@@ -17,12 +22,14 @@ class DashboardPage extends StatefulWidget {
     required this.onCalendar,
     required this.onCases,
     required this.onTask,
+    required this.onCase,
     required this.onWeb,
   });
 
   final HubRepository repository;
   final VoidCallback onWork, onCalendar, onCases;
   final ValueChanged<TaskItem> onTask;
+  final ValueChanged<CaseSummary> onCase;
   final ValueChanged<String> onWeb;
 
   @override
@@ -35,12 +42,13 @@ class _DashboardPageState extends State<DashboardPage> {
   Future<_DashboardData> _load() async {
     final now = widget.repository.now;
     final day = DateUtils.dateOnly(now);
-    final (tasks, schedule) = await (
+    final (tasks, schedule, cases) = await (
       widget.repository.myTasks(),
       widget.repository
           .schedule(day, DateTime(day.year, day.month, day.day + 1)),
+      widget.repository.myCases(),
     ).wait;
-    return (tasks: tasks, schedule: schedule);
+    return (tasks: tasks, schedule: schedule, cases: cases);
   }
 
   @override
@@ -138,6 +146,14 @@ class _DashboardPageState extends State<DashboardPage> {
                     TaskRow(
                         task: task, now: now, onTap: () => widget.onTask(task)),
                 ]),
+                if (data.cases.isNotEmpty) ...[
+                  SunSectionHeader(
+                      title: 'Hồ sơ đang xử lý', onAction: widget.onCases),
+                  SunListCard(children: [
+                    for (final item in data.cases.take(2))
+                      CaseRow(item: item, onTap: () => widget.onCase(item)),
+                  ]),
+                ],
               ]);
         },
       );

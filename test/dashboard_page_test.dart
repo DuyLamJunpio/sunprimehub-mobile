@@ -28,6 +28,7 @@ void main() {
       onCalendar: noop,
       onCases: noop,
       onTask: (_) {},
+      onCase: (_) {},
       onWeb: (_) {},
     ))));
     await tester.pumpAndSettle();

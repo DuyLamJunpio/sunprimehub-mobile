@@ -175,6 +175,33 @@ class CaseSummary {
   String get debtPath => '/thanh-toan?q=$code';
 }
 
+enum CaseStepState { done, current, upcoming }
+
+class CaseStep {
+  const CaseStep(
+      {required this.title,
+      required this.state,
+      required this.subtitle,
+      this.blocker,
+      this.paid,
+      this.paymentSequence});
+  final String title, subtitle;
+  final CaseStepState state;
+  final String? blocker;
+  final int? paid, paymentSequence;
+}
+
+class CaseDetail {
+  const CaseDetail(
+      {required this.summary,
+      required this.steps,
+      this.history = const [],
+      this.documents = const []});
+  final CaseSummary summary;
+  final List<CaseStep> steps;
+  final List<String> history, documents;
+}
+
 enum NotificationKind { viec, lich, congNo, heThong }
 
 class NotificationItem {
@@ -224,6 +251,8 @@ abstract class HubRepository {
   Future<List<ScheduleEntry>> schedule(DateTime from, DateTime to);
 
   Future<List<CaseSummary>> myCases();
+
+  Future<CaseDetail?> caseDetail(String code);
 
   Future<List<NotificationItem>> notifications();
 
