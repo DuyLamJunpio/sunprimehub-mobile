@@ -5,12 +5,42 @@ import 'package:sunprimehub_mobile/core/flutter_ui.dart'
     show Offset, Scrollable, Size;
 import 'package:sunprimehub_mobile/core/preferences.dart';
 import 'package:sunprimehub_mobile/data/hub_repository.dart';
+import 'package:sunprimehub_mobile/features/approvals/approvals_page.dart';
+import 'package:sunprimehub_mobile/features/cases/my_cases_page.dart';
+import 'package:sunprimehub_mobile/features/finance/finance_page.dart';
 import 'package:sunprimehub_mobile/features/shell/shell_chrome.dart';
 import 'package:sunprimehub_mobile/features/dashboard/dashboard_page.dart';
 
 import 'support/connectivity_mock.dart';
 
 void main() {
+  testWidgets('Thao tác nhanh mở danh sách gốc từ Tổng quan và Công việc',
+      (tester) async {
+    mockConnectivity();
+    SharedPreferences.setMockInitialValues({});
+    final preferences = await AppPreferences.load();
+    await tester.pumpWidget(SunPrimeHubApp(preferences: preferences));
+    await tester.pumpAndSettle();
+
+    for (final (label, pageType) in [
+      ('Hồ sơ', MyCasesPage),
+      ('Phê duyệt', ApprovalsPage),
+      ('Công nợ', FinancePage),
+    ]) {
+      await tester.tap(find.text(label).hitTestable());
+      await tester.pumpAndSettle();
+      expect(find.byType(pageType), findsOneWidget);
+      await tester.tap(find.byTooltip('Quay lại'));
+      await tester.pumpAndSettle();
+    }
+    await tester.tap(find.descendant(
+        of: find.byType(HubBottomBar), matching: find.text('Công việc')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Đề nghị duyệt').hitTestable());
+    await tester.pumpAndSettle();
+    expect(find.byType(ApprovalsPage), findsOneWidget);
+  });
+
   testWidgets('Khung 320 px giữ ngăn xếp riêng, xử lý quay lại và mở AI',
       (tester) async {
     mockConnectivity();

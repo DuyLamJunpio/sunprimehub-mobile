@@ -1,7 +1,6 @@
 import '../../core/flutter_ui.dart';
 
 import '../../core/theme/sun_theme.dart';
-import '../../core/app_config.dart';
 import '../../core/widgets/sun_content.dart';
 import '../../core/widgets/sun_widgets.dart';
 import '../../data/hub_repository.dart';
@@ -24,14 +23,14 @@ class DashboardPage extends StatefulWidget {
     required this.onCases,
     required this.onTask,
     required this.onCase,
-    required this.onWeb,
+    required this.onApprovals,
+    required this.onDebt,
   });
 
   final HubRepository repository;
-  final VoidCallback onWork, onCalendar, onCases;
+  final VoidCallback onWork, onCalendar, onCases, onApprovals, onDebt;
   final ValueChanged<TaskItem> onTask;
   final ValueChanged<CaseSummary> onCase;
-  final ValueChanged<String> onWeb;
 
   @override
   State<DashboardPage> createState() => _DashboardPageState();
@@ -97,12 +96,12 @@ class _DashboardPageState extends State<DashboardPage> {
                       label: 'Phê duyệt',
                       tone: SunTone.success,
                       count: widget.repository.pendingApprovals,
-                      onTap: () => widget.onWeb(HubPaths.approvals)),
+                      onTap: widget.onApprovals),
                   _QuickAction(
                       icon: Icons.account_balance_wallet_outlined,
                       label: 'Công nợ',
                       tone: SunTone.warning,
-                      onTap: () => widget.onWeb('/thanh-toan')),
+                      onTap: widget.onDebt),
                 ]),
                 SunSectionHeader(
                     title: 'Lịch tiếp theo',

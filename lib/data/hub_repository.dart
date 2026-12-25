@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 
 part 'fake_hub_repository.dart';
+part 'hub_directory_models.dart';
 
 /// Mô hình dữ liệu rút gọn cho các màn gốc. Tên trường bám theo payload
 /// web hiện có để giai đoạn M1 nối API (Sanctum) không phải đổi màn hình.
@@ -264,13 +265,22 @@ abstract class HubRepository {
   DateTime get now;
   HubProfile? get profile;
   Future<HubProfile?> loadProfile() async => profile;
-  int get pendingApprovals;
+  ValueListenable<int> get pendingApprovalCount;
+  int get pendingApprovals => pendingApprovalCount.value;
 
   Future<List<TaskItem>> myTasks();
 
   Future<List<ScheduleEntry>> schedule(DateTime from, DateTime to);
 
   Future<List<CaseSummary>> myCases();
+
+  Future<List<CustomerSummary>> customers();
+
+  Future<List<ApprovalSummary>> approvals();
+
+  Future<void> decideApproval(int id, ApprovalDecision decision);
+
+  Future<DebtOverview> debts();
 
   Future<CaseDetail?> caseDetail(String code);
 

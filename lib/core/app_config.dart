@@ -53,7 +53,10 @@ abstract final class HubPaths {
   static const String login = '/dang-nhap';
   static const String logout = '/dang-xuat';
   static const String home = '/';
+  static const String cases = '/ho-so';
+  static const String customers = '/khach-hang';
   static const String approvals = '/de-nghi';
+  static const String debt = '/thanh-toan';
 
   /// Đuôi tệp coi là «tải về»: mở bằng trình duyệt/hệ thống thay vì WebView.
   static const Set<String> downloadExtensions = {

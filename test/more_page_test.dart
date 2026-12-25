@@ -17,7 +17,7 @@ class _Error extends FakeHubRepository {
 
 void main() {
   late AppPreferences preferences;
-  late List<String> opened;
+  late List<HubModule> opened;
   late int cleared;
 
   setUp(() async {
@@ -33,13 +33,13 @@ void main() {
             body: MorePage(
       repository: repository,
       preferences: preferences,
-      onWeb: opened.add,
+      onModule: opened.add,
       onClearSession: () async => cleared++,
     ))));
     await tester.pumpAndSettle();
   }
 
-  testWidgets('Thêm mở đường dẫn nghiệp vụ và chọn tài liệu', (tester) async {
+  testWidgets('Thêm chọn phân hệ nghiệp vụ và tài liệu', (tester) async {
     await render(tester, FakeHubRepository());
     expect(find.text('Nguyễn Minh Anh'), findsOneWidget);
     await tester.tap(find.text('Khách hàng'));
@@ -47,7 +47,8 @@ void main() {
     await tester.tap(find.text('Đề nghị duyệt'));
     await tester.ensureVisible(find.text('Tài liệu'));
     await tester.tap(find.text('Tài liệu'));
-    expect(opened, ['/khach-hang', '/de-nghi', '/ho-so']);
+    expect(opened,
+        [HubModule.customers, HubModule.approvals, HubModule.documents]);
   });
 
   testWidgets('Thêm có trạng thái trống và xác nhận đăng xuất', (tester) async {

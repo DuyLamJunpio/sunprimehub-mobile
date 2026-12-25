@@ -10,7 +10,10 @@ import '../../core/widgets/sun_profile_portrait.dart';
 import '../cases/my_cases_page.dart';
 import '../cases/case_flow_page.dart';
 import '../../core/widgets/sun_widgets.dart';
+import '../approvals/approvals_page.dart';
+import '../customers/customers_page.dart';
 import '../dashboard/dashboard_page.dart';
+import '../finance/finance_page.dart';
 import '../notifications/notifications_page.dart';
 import '../inbox/ai_page.dart';
 import '../inbox/inbox_page.dart';
@@ -73,8 +76,35 @@ class _AppShellState extends State<AppShell> {
 
   void _openCases() => _openSubpage(
         'Hồ sơ dịch vụ',
-        MyCasesPage(repository: widget.repository, onCase: _openCase),
+        MyCasesPage(
+            repository: widget.repository, onCase: _openCase, onWeb: _openWeb),
       );
+
+  void _openCustomers() => _openSubpage(
+        'Khách hàng',
+        CustomersPage(repository: widget.repository, onWeb: _openWeb),
+      );
+
+  void _openApprovals() => _openSubpage(
+        'Đề nghị duyệt',
+        ApprovalsPage(repository: widget.repository, onWeb: _openWeb),
+      );
+
+  void _openDebt() => _openSubpage(
+        'Công nợ',
+        FinancePage(repository: widget.repository, onWeb: _openWeb),
+      );
+
+  void _openModule(HubModule module) => switch (module) {
+        HubModule.cases => _openCases(),
+        HubModule.customers => _openCustomers(),
+        HubModule.approvals => _openApprovals(),
+        HubModule.debt => _openDebt(),
+        HubModule.crm => _openWeb('/co-hoi'),
+        HubModule.quotes => _openWeb('/bao-gia'),
+        HubModule.contracts => _openWeb('/hop-dong'),
+        HubModule.documents => _openWeb(HubPaths.cases),
+      };
 
   Future<void> _clearSession() async {
     // Đóng các màn web để tránh quay lại nội dung của phiên cũ.
@@ -143,21 +173,22 @@ class _AppShellState extends State<AppShell> {
             onCases: _openCases,
             onCase: _openCase,
             onTask: _openTask,
-            onWeb: _openWeb,
+            onApprovals: _openApprovals,
+            onDebt: _openDebt,
           ),
         HubTab.work => MyTasksPage(
             repository: widget.repository,
             onTask: _openTask,
             onCase: _openCase,
             onCases: _openCases,
-            onApprovals: () => _openWeb(HubPaths.approvals),
+            onApprovals: _openApprovals,
           ),
         HubTab.calendar => SchedulePage(repository: widget.repository),
         HubTab.inbox => InboxPage(onAI: _openAI),
         HubTab.more => MorePage(
             repository: widget.repository,
             preferences: widget.preferences,
-            onWeb: _openWeb,
+            onModule: _openModule,
             onClearSession: _clearSession,
           ),
       };
@@ -180,7 +211,10 @@ class _AppShellState extends State<AppShell> {
             ),
           ),
         ),
-        body: _tabPage(tab),
+        body: ListenableBuilder(
+          listenable: widget.repository.pendingApprovalCount,
+          builder: (_, __) => _tabPage(tab),
+        ),
       );
 
   @override

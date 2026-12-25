@@ -5,6 +5,7 @@ class FakeHubRepository extends HubRepository {
   FakeHubRepository({DateTime? now, int unreadMessages = 0})
       : _now = now ?? DateTime(2026, 12, 25, 9, 41),
         unreadMessageCount = ValueNotifier<int>(unreadMessages) {
+    _pendingApprovalCount.value = _approvals.length;
     _notifications = _seedNotifications();
     _unread.value = _notifications.where((n) => !n.isRead).length;
   }
@@ -23,7 +24,28 @@ class FakeHubRepository extends HubRepository {
       );
 
   @override
-  int get pendingApprovals => 2;
+  ValueListenable<int> get pendingApprovalCount => _pendingApprovalCount;
+  final _pendingApprovalCount = ValueNotifier<int>(0);
+  final _approvals = [
+    ApprovalSummary(
+      id: 1,
+      amount: 650000,
+      caseCode: _codes[0],
+      requester: 'Quốc Bảo',
+      status: ApprovalStatus.pending,
+      canApprove: true,
+      canReject: true,
+    ),
+    ApprovalSummary(
+      id: 2,
+      amount: 1200000,
+      caseCode: _codes[1],
+      requester: 'Minh Anh',
+      status: ApprovalStatus.pending,
+      canApprove: true,
+      canReject: true,
+    ),
+  ];
   late List<NotificationItem> _notifications;
   final ValueNotifier<int> _unread = ValueNotifier<int>(0);
 
@@ -72,6 +94,70 @@ class FakeHubRepository extends HubRepository {
     'Hộ kinh doanh Minh Tâm'
   ];
   static const _codes = ['HS-261221-08', 'HS-261222-04', 'HS-261224-02'];
+
+  @override
+  Future<List<CustomerSummary>> customers() async {
+    await Future<void>.delayed(_latency);
+    return [
+      for (final (index, name) in _clients.indexed)
+        CustomerSummary(
+          name: name,
+          taxCode: '000000000${index + 1}',
+          caseCount: 1,
+          phone: '090000000${index + 1}',
+        ),
+    ];
+  }
+
+  @override
+  Future<List<ApprovalSummary>> approvals() async {
+    await Future<void>.delayed(_latency);
+    return List.unmodifiable(_approvals);
+  }
+
+  @override
+  Future<void> decideApproval(int id, ApprovalDecision decision) async {
+    final index = _approvals.indexWhere((item) => item.id == id);
+    if (index == -1) throw StateError('Không tìm thấy đề nghị.');
+    final item = _approvals[index];
+    final allowed =
+        decision == ApprovalDecision.approve ? item.canApprove : item.canReject;
+    if (!allowed) throw StateError('Đề nghị đã được xử lý.');
+    _approvals[index] = ApprovalSummary(
+      id: id,
+      amount: item.amount,
+      caseCode: item.caseCode,
+      requester: item.requester,
+      status: decision.status,
+    );
+    _pendingApprovalCount.value--;
+  }
+
+  @override
+  Future<DebtOverview> debts() async {
+    await Future<void>.delayed(_latency);
+    return DebtOverview(
+      totalRemaining: 14500000,
+      totalOverdue: 5500000,
+      items: [
+        DebtSummary(
+            caseCode: _codes[0],
+            customerName: _clients[0],
+            remaining: 5500000,
+            overdue: 5500000),
+        DebtSummary(
+            caseCode: _codes[1],
+            customerName: _clients[1],
+            remaining: 9000000,
+            overdue: 0),
+        DebtSummary(
+            caseCode: _codes[2],
+            customerName: _clients[2],
+            remaining: 0,
+            overdue: 0),
+      ],
+    );
+  }
 
   @override
   Future<List<ScheduleEntry>> schedule(DateTime from, DateTime to) async {

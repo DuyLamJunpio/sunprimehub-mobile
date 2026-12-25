@@ -1,6 +1,5 @@
 import '../../core/flutter_ui.dart';
 
-import '../../core/app_config.dart';
 import '../../core/preferences.dart';
 import '../../core/theme/sun_theme.dart';
 import '../../core/widgets/sun_content.dart';
@@ -14,13 +13,13 @@ class MorePage extends StatefulWidget {
     super.key,
     required this.repository,
     required this.preferences,
-    required this.onWeb,
+    required this.onModule,
     required this.onClearSession,
   });
 
   final HubRepository repository;
   final AppPreferences preferences;
-  final ValueChanged<String> onWeb;
+  final ValueChanged<HubModule> onModule;
 
   final Future<void> Function() onClearSession;
 
@@ -28,59 +27,27 @@ class MorePage extends StatefulWidget {
   State<MorePage> createState() => _MorePageState();
 }
 
-typedef _MenuItem = (HubModule, String, String, IconData, SunTone);
+typedef _MenuItem = (HubModule, String, IconData, SunTone);
 
 const _commercial = <_MenuItem>[
-  (
-    HubModule.customers,
-    'Khách hàng',
-    '/khach-hang',
-    Icons.people_outline,
-    SunTone.primary
-  ),
-  (HubModule.crm, 'Cơ hội CRM', '/co-hoi', Icons.bar_chart, SunTone.ai),
-  (
-    HubModule.quotes,
-    'Báo giá',
-    '/bao-gia',
-    Icons.description_outlined,
-    SunTone.success
-  ),
-  (
-    HubModule.contracts,
-    'Hợp đồng',
-    '/hop-dong',
-    Icons.verified_outlined,
-    SunTone.warning
-  ),
+  (HubModule.customers, 'Khách hàng', Icons.people_outline, SunTone.primary),
+  (HubModule.crm, 'Cơ hội CRM', Icons.bar_chart, SunTone.ai),
+  (HubModule.quotes, 'Báo giá', Icons.description_outlined, SunTone.success),
+  (HubModule.contracts, 'Hợp đồng', Icons.verified_outlined, SunTone.warning),
 ];
 
 const _operations = <_MenuItem>[
-  (
-    HubModule.cases,
-    'Hồ sơ dịch vụ',
-    '/ho-so',
-    Icons.folder_outlined,
-    SunTone.primary
-  ),
-  (
-    HubModule.documents,
-    'Tài liệu',
-    '/ho-so',
-    Icons.description_outlined,
-    SunTone.ai
-  ),
+  (HubModule.cases, 'Hồ sơ dịch vụ', Icons.folder_outlined, SunTone.primary),
+  (HubModule.documents, 'Tài liệu', Icons.description_outlined, SunTone.ai),
   (
     HubModule.approvals,
     'Đề nghị duyệt',
-    HubPaths.approvals,
     Icons.check_circle_outline,
     SunTone.success
   ),
   (
     HubModule.debt,
     'Công nợ',
-    '/thanh-toan',
     Icons.account_balance_wallet_outlined,
     SunTone.warning
   ),
@@ -95,7 +62,7 @@ class _MorePageState extends State<MorePage> {
     return [
       SunSectionHeader(title: title),
       SunListCard(children: [
-        for (final (module, label, path, icon, tone) in visible)
+        for (final (module, label, icon, tone) in visible)
           SunListRow(
             title: label,
             leading: SunAvatar(icon: icon, tone: tone, radius: 12),
@@ -105,7 +72,7 @@ class _MorePageState extends State<MorePage> {
                     label: '${widget.repository.pendingApprovals} đang chờ',
                     tone: SunTone.warning)
                 : null,
-            onTap: () => widget.onWeb(path),
+            onTap: () => widget.onModule(module),
           ),
       ]),
     ];

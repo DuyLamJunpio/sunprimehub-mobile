@@ -29,7 +29,8 @@ void main() {
       onCases: noop,
       onTask: (_) {},
       onCase: (_) {},
-      onWeb: (_) {},
+      onApprovals: noop,
+      onDebt: noop,
     ))));
     await tester.pumpAndSettle();
   }
