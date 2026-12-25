@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../core/theme/sun_theme.dart';
+import '../../core/widgets/sun_widgets.dart';
 import '../../data/hub_repository.dart';
 import '../tasks/my_tasks_page.dart' show OpenWebPath;
 
@@ -74,7 +75,8 @@ class _SchedulePageState extends State<SchedulePage> {
         builder: (context, snapshot) {
           final all = snapshot.data ?? const <ScheduleEntry>[];
           final loading = snapshot.connectionState != ConnectionState.done;
-          final dayEntries = all.where((e) => _sameDay(e.start, _selected)).toList();
+          final dayEntries =
+              all.where((e) => _sameDay(e.start, _selected)).toList();
 
           return Column(
             children: [
@@ -149,7 +151,15 @@ class _DayStrip extends StatelessWidget {
   final Set<String> busyDays;
   final ValueChanged<DateTime> onSelect;
 
-  static const List<String> _weekdays = ['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'];
+  static const List<String> _weekdays = [
+    'T2',
+    'T3',
+    'T4',
+    'T5',
+    'T6',
+    'T7',
+    'CN'
+  ];
 
   @override
   Widget build(BuildContext context) {
@@ -314,7 +324,8 @@ class _EntryTile extends StatelessWidget {
               if (entry.isPrivate)
                 const Tooltip(
                   message: 'Riêng tư: người khác chỉ thấy «Bận»',
-                  child: Icon(Icons.lock_outline, size: 16, color: SunColors.inkMuted),
+                  child: Icon(Icons.lock_outline,
+                      size: 16, color: SunColors.inkMuted),
                 )
               else if (!entry.masked)
                 SunStatusChip(label: entry.kind.label, tone: tone),

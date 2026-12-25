@@ -48,8 +48,8 @@ class SettingsSheet extends StatelessWidget {
                 const ListTile(
                   contentPadding: EdgeInsets.zero,
                   title: Text('Máy chủ'),
-                  subtitle:
-                      Text('Đổi máy chủ sẽ tải lại trang và cần đăng nhập lại.'),
+                  subtitle: Text(
+                      'Đổi máy chủ sẽ tải lại trang và cần đăng nhập lại.'),
                 ),
                 SegmentedButton<String>(
                   segments: [
@@ -79,7 +79,8 @@ class SettingsSheet extends StatelessWidget {
                 contentPadding: EdgeInsets.zero,
                 leading: const Icon(Icons.logout),
                 title: const Text('Đăng xuất và xoá phiên trên máy'),
-                subtitle: const Text('Xoá cookie đăng nhập đã lưu trong ứng dụng.'),
+                subtitle:
+                    const Text('Xoá cookie đăng nhập đã lưu trong ứng dụng.'),
                 onTap: () => _confirmClearSession(context),
               ),
               const Divider(height: 24),

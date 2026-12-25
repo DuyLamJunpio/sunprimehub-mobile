@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../core/theme/sun_theme.dart';
+import '../../core/widgets/sun_widgets.dart';
 import '../../data/hub_repository.dart';
 import '../tasks/my_tasks_page.dart' show OpenWebPath;
 
@@ -46,7 +47,9 @@ class _MyCasesPageState extends State<MyCasesPage> {
         actions: [
           IconButton(
             tooltip: _hideDone ? 'Hiện hồ sơ đã xong' : 'Ẩn hồ sơ đã xong',
-            icon: Icon(_hideDone ? Icons.visibility_off_outlined : Icons.visibility_outlined),
+            icon: Icon(_hideDone
+                ? Icons.visibility_off_outlined
+                : Icons.visibility_outlined),
             onPressed: () => setState(() => _hideDone = !_hideDone),
           ),
         ],
@@ -79,13 +82,15 @@ class _MyCasesPageState extends State<MyCasesPage> {
               icon: Icons.error_outline,
               title: 'Không tải được hồ sơ',
               message: snapshot.error.toString(),
-              action: FilledButton(onPressed: _refresh, child: const Text('Thử lại')),
+              action: FilledButton(
+                  onPressed: _refresh, child: const Text('Thử lại')),
             );
           }
           final cases = (snapshot.data ?? const <CaseSummary>[])
               .where((c) => !_hideDone || c.status != 'Hoàn thành')
               .where(
-                (c) => _query.isEmpty ||
+                (c) =>
+                    _query.isEmpty ||
                     c.code.toLowerCase().contains(_query) ||
                     c.customerName.toLowerCase().contains(_query),
               )
@@ -108,7 +113,8 @@ class _MyCasesPageState extends State<MyCasesPage> {
             child: ListView.separated(
               padding: const EdgeInsets.all(SunSpacing.lg),
               itemCount: cases.length,
-              separatorBuilder: (_, __) => const SizedBox(height: SunSpacing.md),
+              separatorBuilder: (_, __) =>
+                  const SizedBox(height: SunSpacing.md),
               itemBuilder: (context, i) =>
                   _CaseCard(item: cases[i], onOpen: widget.onOpenPath),
             ),
@@ -159,7 +165,8 @@ class _CaseCard extends StatelessWidget {
               const SizedBox(height: SunSpacing.xs),
               Text(
                 item.customerName,
-                style: theme.textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w500),
+                style: theme.textTheme.bodyMedium
+                    ?.copyWith(fontWeight: FontWeight.w500),
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
               ),
@@ -171,7 +178,9 @@ class _CaseCard extends StatelessWidget {
                   value: item.paidRatio,
                   minHeight: 6,
                   backgroundColor: SunColors.neutralSoft,
-                  color: item.remaining == 0 ? SunColors.success : SunColors.primary,
+                  color: item.remaining == 0
+                      ? SunColors.success
+                      : SunColors.primary,
                 ),
               ),
               const SizedBox(height: SunSpacing.xs),
@@ -188,7 +197,9 @@ class _CaseCard extends StatelessWidget {
                         : 'Còn ${formatVnd(item.remaining)}',
                     style: theme.textTheme.bodySmall?.copyWith(
                       fontWeight: FontWeight.w600,
-                      color: item.remaining == 0 ? SunColors.success : SunColors.warning,
+                      color: item.remaining == 0
+                          ? SunColors.success
+                          : SunColors.warning,
                     ),
                   ),
                 ],
@@ -207,7 +218,8 @@ class _CaseCard extends StatelessWidget {
                     icon: Icons.receipt_long_outlined,
                     label: 'Công nợ',
                     count: item.debtCount,
-                    tone: item.debtCount > 0 ? SunTone.warning : SunTone.neutral,
+                    tone:
+                        item.debtCount > 0 ? SunTone.warning : SunTone.neutral,
                     onTap: () => onOpen(item.debtPath),
                   ),
                   const Spacer(),

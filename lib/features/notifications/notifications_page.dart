@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../core/theme/sun_theme.dart';
+import '../../core/widgets/sun_widgets.dart';
 import '../../data/hub_repository.dart';
 import '../tasks/my_tasks_page.dart' show OpenWebPath;
 
@@ -60,7 +61,8 @@ class _NotificationsPageState extends State<NotificationsPage> {
             return const SunEmptyState(
               icon: Icons.notifications_none,
               title: 'Chưa có thông báo',
-              message: 'Nhắc việc, nhắc lịch và biến động công nợ sẽ hiện ở đây.',
+              message:
+                  'Nhắc việc, nhắc lịch và biến động công nợ sẽ hiện ở đây.',
             );
           }
           final unread = items.where((n) => !n.isRead).toList();
@@ -71,16 +73,18 @@ class _NotificationsPageState extends State<NotificationsPage> {
               padding: const EdgeInsets.only(bottom: SunSpacing.xl),
               children: [
                 if (unread.isNotEmpty) ...[
-                  SunSectionHeader(
+                  SunLegacySectionHeader(
                     title: 'Chưa đọc',
                     count: unread.length,
                     tone: SunTone.primary,
                   ),
-                  for (final n in unread) _NotificationTile(item: n, onTap: () => _open(n)),
+                  for (final n in unread)
+                    _NotificationTile(item: n, onTap: () => _open(n)),
                 ],
                 if (read.isNotEmpty) ...[
-                  const SunSectionHeader(title: 'Đã đọc'),
-                  for (final n in read) _NotificationTile(item: n, onTap: () => _open(n)),
+                  const SunLegacySectionHeader(title: 'Đã đọc'),
+                  for (final n in read)
+                    _NotificationTile(item: n, onTap: () => _open(n)),
                 ],
               ],
             ),

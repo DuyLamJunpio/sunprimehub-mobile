@@ -1,27 +1,30 @@
+import 'dart:io';
+
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 
-/// Token thiết kế lấy theo Design System V2 của bản web
-/// (`docs/erp-2.0/giao-dien/SUNPRIMEHUB_ERP_DESIGN_SYSTEM_V2_DRAFT.md`):
-/// nền sáng, xanh nhận diện, màu trạng thái nghiệp vụ cố định.
+/// Token của bản mẫu SunPrimeHub Mobile v1.2.
 abstract final class SunColors {
-  static const Color primary = Color(0xFF1D4ED8);
-  static const Color primarySoft = Color(0xFFDBEAFE);
-  static const Color ink = Color(0xFF0F172A);
-  static const Color inkMuted = Color(0xFF64748B);
-  static const Color line = Color(0xFFE2E8F0);
+  static const Color primary = Color(0xFF255CE0);
+  static const Color ai = Color(0xFF6C41CF);
+  static const Color aiSoft = Color(0xFFEFEAFF);
+  static const Color primarySoft = Color(0xFFEAF1FF);
+  static const Color ink = Color(0xFF18253E);
+  static const Color inkMuted = Color(0xFF63738D);
+  static const Color line = Color(0xFFE6EAF2);
   static const Color surface = Color(0xFFFFFFFF);
-  static const Color canvas = Color(0xFFF8FAFC);
+  static const Color canvas = Color(0xFFF5F7FB);
 
-  static const Color success = Color(0xFF15803D);
-  static const Color successSoft = Color(0xFFDCFCE7);
-  static const Color warning = Color(0xFFB45309);
-  static const Color warningSoft = Color(0xFFFEF3C7);
-  static const Color danger = Color(0xFFB91C1C);
-  static const Color dangerSoft = Color(0xFFFEE2E2);
+  static const Color success = Color(0xFF008364);
+  static const Color successSoft = Color(0xFFE2F6EF);
+  static const Color warning = Color(0xFFA45B0A);
+  static const Color warningSoft = Color(0xFFFFF1D8);
+  static const Color danger = Color(0xFFC53C4C);
+  static const Color dangerSoft = Color(0xFFFFEAEC);
   static const Color info = Color(0xFF0369A1);
   static const Color infoSoft = Color(0xFFE0F2FE);
-  static const Color neutral = Color(0xFF475569);
-  static const Color neutralSoft = Color(0xFFF1F5F9);
+  static const Color neutral = Color(0xFF63738D);
+  static const Color neutralSoft = Color(0xFFEEF2F7);
 }
 
 abstract final class SunSpacing {
@@ -38,6 +41,19 @@ abstract final class SunRadius {
   static const double lg = 16;
 }
 
+abstract final class SunButtonHeight {
+  static const double large = 40;
+  static const double medium = 36;
+  static const double small = 32;
+}
+
+CupertinoThemeData buildSunCupertinoTheme() => const CupertinoThemeData(
+      brightness: Brightness.light,
+      primaryColor: SunColors.primary,
+      scaffoldBackgroundColor: SunColors.canvas,
+      barBackgroundColor: SunColors.surface,
+    );
+
 ThemeData buildSunTheme() {
   final scheme = ColorScheme.fromSeed(
     seedColor: SunColors.primary,
@@ -49,6 +65,7 @@ ThemeData buildSunTheme() {
 
   return ThemeData(
     useMaterial3: true,
+    cupertinoOverrideTheme: Platform.isIOS ? buildSunCupertinoTheme() : null,
     colorScheme: scheme,
     scaffoldBackgroundColor: SunColors.canvas,
     appBarTheme: const AppBarTheme(
@@ -70,7 +87,7 @@ ThemeData buildSunTheme() {
       elevation: 0,
       margin: EdgeInsets.zero,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(SunRadius.md),
+        borderRadius: BorderRadius.circular(SunRadius.lg),
         side: const BorderSide(color: SunColors.line),
       ),
     ),
@@ -100,7 +117,8 @@ enum SunTone {
   danger(SunColors.danger, SunColors.dangerSoft),
   info(SunColors.info, SunColors.infoSoft),
   neutral(SunColors.neutral, SunColors.neutralSoft),
-  primary(SunColors.primary, SunColors.primarySoft);
+  primary(SunColors.primary, SunColors.primarySoft),
+  ai(SunColors.ai, SunColors.aiSoft);
 
   const SunTone(this.fg, this.bg);
 
@@ -136,8 +154,8 @@ class SunStatusChip extends StatelessWidget {
 }
 
 /// Tiêu đề nhóm trong danh sách («Quá hạn · 3»).
-class SunSectionHeader extends StatelessWidget {
-  const SunSectionHeader({
+class SunLegacySectionHeader extends StatelessWidget {
+  const SunLegacySectionHeader({
     super.key,
     required this.title,
     this.count,
@@ -171,51 +189,6 @@ class SunSectionHeader extends StatelessWidget {
             Text('· $count', style: Theme.of(context).textTheme.bodySmall),
           ],
         ],
-      ),
-    );
-  }
-}
-
-/// Trạng thái rỗng thống nhất (tương đương `<x-ui.empty-state>`).
-class SunEmptyState extends StatelessWidget {
-  const SunEmptyState({
-    super.key,
-    required this.icon,
-    required this.title,
-    this.message,
-    this.action,
-  });
-
-  final IconData icon;
-  final String title;
-  final String? message;
-  final Widget? action;
-
-  @override
-  Widget build(BuildContext context) {
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.all(SunSpacing.xl),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(icon, size: 48, color: SunColors.inkMuted),
-            const SizedBox(height: SunSpacing.md),
-            Text(title, style: Theme.of(context).textTheme.titleMedium),
-            if (message != null) ...[
-              const SizedBox(height: SunSpacing.xs),
-              Text(
-                message!,
-                textAlign: TextAlign.center,
-                style: Theme.of(context).textTheme.bodySmall,
-              ),
-            ],
-            if (action != null) ...[
-              const SizedBox(height: SunSpacing.lg),
-              action!,
-            ],
-          ],
-        ),
       ),
     );
   }

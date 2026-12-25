@@ -74,7 +74,7 @@ void main() {
     test('formatVnd chèn dấu chấm hàng nghìn', () {
       expect(formatVnd(0), '0 đ');
       expect(formatVnd(4500000), '4.500.000 đ');
-      expect(formatVnd(-1200), '-1.200 đ');
+      expect(formatVnd(-1200), '−1.200 đ');
     });
 
     test('formatShort và formatTime kiểu Việt Nam', () {

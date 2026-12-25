@@ -51,7 +51,8 @@ class _ConnectivityBannerState extends State<ConnectivityBanner> {
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
               child: Row(
                 children: [
-                  Icon(Icons.wifi_off, size: 18, color: scheme.onErrorContainer),
+                  Icon(Icons.wifi_off,
+                      size: 18, color: scheme.onErrorContainer),
                   const SizedBox(width: 8),
                   Expanded(
                     child: Text(

@@ -32,7 +32,8 @@ void main() {
 
     test('bỏ qua trang thường và đường dẫn gốc', () {
       expect(HubPaths.isDownload(Uri.parse('https://x.vn/')), isFalse);
-      expect(HubPaths.isDownload(Uri.parse('https://x.vn/ho-so/HS-1')), isFalse);
+      expect(
+          HubPaths.isDownload(Uri.parse('https://x.vn/ho-so/HS-1')), isFalse);
       expect(
         HubPaths.isDownload(Uri.parse('https://x.vn/bao-gia/1/xem')),
         isFalse,

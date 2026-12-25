@@ -492,7 +492,7 @@ String formatVnd(int amount) {
     }
     buffer.write(digits[i]);
   }
-  return '${amount < 0 ? '-' : ''}$buffer đ';
+  return '${amount < 0 ? '−' : ''}$buffer đ';
 }
 
 /// Định dạng ngày giờ ngắn kiểu Việt Nam: «25/12 14:00».

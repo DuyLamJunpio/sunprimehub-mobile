@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../core/theme/sun_theme.dart';
+import '../../core/widgets/sun_widgets.dart';
 import '../../data/hub_repository.dart';
 
 typedef OpenWebPath = void Function(String path);
@@ -96,7 +97,7 @@ class _MyTasksPageState extends State<MyTasksPage> {
                   onChanged: (b) => setState(() => _filter = b),
                 ),
                 for (final entry in visible) ...[
-                  SunSectionHeader(
+                  SunLegacySectionHeader(
                     title: entry.key.label,
                     count: entry.value.length,
                     tone: _toneOf(entry.key),
