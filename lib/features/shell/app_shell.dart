@@ -6,7 +6,9 @@ import 'package:flutter/material.dart';
 import '../../core/app_config.dart';
 import '../../core/preferences.dart';
 import '../../data/hub_repository.dart';
+import '../../core/widgets/sun_profile_portrait.dart';
 import '../cases/my_cases_page.dart';
+import '../dashboard/dashboard_page.dart';
 import '../notifications/notifications_page.dart';
 import '../schedule/schedule_page.dart';
 import '../tasks/my_tasks_page.dart';
@@ -63,7 +65,14 @@ class _AppShellState extends State<AppShell> {
   void _openAlerts() => _open(NotificationsPage(onOpenPath: _openWeb));
 
   Widget _tabPage(HubTab tab) => switch (tab) {
-        HubTab.dashboard => const SizedBox.expand(),
+        HubTab.dashboard => DashboardPage(
+            repository: widget.repository,
+            onWork: () => _switchTab(HubTab.work),
+            onCalendar: () => _switchTab(HubTab.calendar),
+            onCases: () => _open(MyCasesPage(onOpenPath: _openWeb)),
+            onTask: (task) => _openWeb(task.webPath),
+            onWeb: _openWeb,
+          ),
         HubTab.work => MyTasksPage(onOpenPath: _openWeb),
         HubTab.calendar => SchedulePage(onOpenPath: _openWeb),
         HubTab.inbox => const SizedBox.expand(),
@@ -76,8 +85,12 @@ class _AppShellState extends State<AppShell> {
           child: ValueListenableBuilder<int>(
             valueListenable: widget.repository.unreadCount,
             builder: (_, unread, __) => HubTopBar(
-              title: Text(tab == HubTab.calendar ? 'Lịch làm việc' : tab.label,
-                  maxLines: 1, overflow: TextOverflow.ellipsis),
+              leading:
+                  tab == HubTab.dashboard ? const SunProfilePortrait() : null,
+              title: tab == HubTab.dashboard
+                  ? _Greeting(repository: widget.repository)
+                  : Text(tab == HubTab.calendar ? 'Lịch làm việc' : tab.label,
+                      maxLines: 1, overflow: TextOverflow.ellipsis),
               onAI: _openAI,
               onAlerts: _openAlerts,
               unread: unread,
@@ -112,4 +125,37 @@ class _AppShellState extends State<AppShell> {
           ),
         ),
       );
+}
+
+class _Greeting extends StatelessWidget {
+  const _Greeting({required this.repository});
+  final HubRepository repository;
+
+  @override
+  Widget build(BuildContext context) {
+    final date = repository.now;
+    const weekdays = [
+      'Thứ Hai',
+      'Thứ Ba',
+      'Thứ Tư',
+      'Thứ Năm',
+      'Thứ Sáu',
+      'Thứ Bảy',
+      'Chủ Nhật'
+    ];
+    final profile = repository.profile;
+    return Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(profile == null ? 'Tổng quan' : 'Chào, ${profile.shortName}',
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(fontSize: 18, letterSpacing: -.55)),
+          Text('${weekdays[date.weekday - 1]}, ${date.day} tháng ${date.month}',
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: Theme.of(context).textTheme.bodySmall),
+        ]);
+  }
 }
