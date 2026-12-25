@@ -147,6 +147,9 @@ class CaseSummary {
     required this.openTasks,
     required this.debtCount,
     this.nextDeadline,
+    this.completedSteps = 0,
+    this.totalSteps = 0,
+    this.blocked = false,
   });
 
   final String code;
@@ -158,6 +161,8 @@ class CaseSummary {
   final int openTasks;
   final int debtCount;
   final DateTime? nextDeadline;
+  final int completedSteps, totalSteps;
+  final bool blocked;
 
   int get remaining => totalValue - paidValue;
 

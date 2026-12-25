@@ -3,13 +3,12 @@ import 'package:flutter/material.dart';
 import '../../core/theme/sun_theme.dart';
 import '../../core/widgets/sun_widgets.dart';
 import '../../data/hub_repository.dart';
-import '../tasks/my_tasks_page.dart' show OpenWebPath;
 
 /// «Thông báo»: chưa đọc nổi bật, bấm vào đánh dấu đã đọc và mở trang liên quan.
 class NotificationsPage extends StatefulWidget {
   const NotificationsPage({super.key, required this.onOpenPath});
 
-  final OpenWebPath onOpenPath;
+  final ValueChanged<String> onOpenPath;
 
   @override
   State<NotificationsPage> createState() => _NotificationsPageState();

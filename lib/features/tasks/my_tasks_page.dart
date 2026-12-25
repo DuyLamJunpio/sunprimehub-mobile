@@ -1,272 +1,197 @@
 import 'package:flutter/material.dart';
 
 import '../../core/theme/sun_theme.dart';
+import '../../core/widgets/sun_content.dart';
 import '../../core/widgets/sun_widgets.dart';
 import '../../data/hub_repository.dart';
+import '../cases/case_row.dart';
+import 'task_row.dart';
 
-typedef OpenWebPath = void Function(String path);
+enum _Filter { mine, today, overdue, done }
 
-/// «Việc của tôi»: gom theo hạn, bấm vào mở đúng bước trong tab Hub.
+typedef _WorkData = ({List<TaskItem> tasks, List<CaseSummary> cases});
+
 class MyTasksPage extends StatefulWidget {
-  const MyTasksPage({super.key, required this.onOpenPath});
+  const MyTasksPage({
+    super.key,
+    required this.repository,
+    required this.onTask,
+    required this.onCase,
+    required this.onCases,
+    required this.onApprovals,
+  });
 
-  final OpenWebPath onOpenPath;
+  final HubRepository repository;
+  final ValueChanged<TaskItem> onTask;
+  final ValueChanged<CaseSummary> onCase;
+  final VoidCallback onCases, onApprovals;
 
   @override
   State<MyTasksPage> createState() => _MyTasksPageState();
 }
 
 class _MyTasksPageState extends State<MyTasksPage> {
-  late Future<List<TaskItem>> _future;
-  TaskBucket? _filter;
+  _Filter _filter = _Filter.mine;
+  bool _kanban = false;
+  late Future<_WorkData> _future = _load();
 
-  @override
-  void initState() {
-    super.initState();
-    _future = Future.value(const <TaskItem>[]);
+  Future<_WorkData> _load() async {
+    final (tasks, cases) =
+        await (widget.repository.myTasks(), widget.repository.myCases()).wait;
+    return (tasks: [...tasks]..sort(_compareDue), cases: cases);
   }
 
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    _future = HubScope.of(context).myTasks();
+  int _compareDue(TaskItem a, TaskItem b) {
+    if (a.dueAt case final date?) {
+      return b.dueAt == null ? -1 : date.compareTo(b.dueAt!);
+    }
+    return b.dueAt == null ? a.id.compareTo(b.id) : 1;
   }
 
-  Future<void> _refresh() async {
-    final next = HubScope.of(context).myTasks();
-    setState(() => _future = next);
-    await next;
-  }
+  bool _done(TaskItem task) => task.status == TaskStatus.hoanThanh;
+
+  bool _overdue(TaskItem task) =>
+      !_done(task) &&
+      (task.dueAt?.isBefore(DateUtils.dateOnly(widget.repository.now)) ??
+          false);
+
+  bool _matches(TaskItem task) => switch (_filter) {
+        _Filter.mine => !_done(task),
+        _Filter.today => DateUtils.isSameDay(task.dueAt, widget.repository.now),
+        _Filter.overdue => _overdue(task),
+        _Filter.done => _done(task),
+      };
+
+  TaskRow _row(TaskItem task) => TaskRow(
+      task: task, now: widget.repository.now, onTap: () => widget.onTask(task));
 
   @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      body: FutureBuilder<List<TaskItem>>(
+  Widget build(BuildContext context) => SunAsyncContent(
         future: _future,
-        builder: (context, snapshot) {
-          if (snapshot.connectionState != ConnectionState.done) {
-            return const Center(child: CircularProgressIndicator());
-          }
-          if (snapshot.hasError) {
-            return SunEmptyState(
-              icon: Icons.error_outline,
-              title: 'Không tải được danh sách việc',
-              message: snapshot.error.toString(),
-              action: FilledButton(
-                onPressed: _refresh,
-                child: const Text('Thử lại'),
-              ),
-            );
-          }
-          final groups = groupTasks(snapshot.data ?? const [], DateTime.now());
-          final total = groups.values.fold<int>(0, (s, l) => s + l.length);
-          if (total == 0) {
-            return SunEmptyState(
-              icon: Icons.task_alt,
-              title: 'Không còn việc đang mở',
-              message: 'Việc mới được giao sẽ hiện ở đây.',
-              action: OutlinedButton(
-                onPressed: () => widget.onOpenPath('/cong-viec'),
-                child: const Text('Xem toàn bộ trên web'),
-              ),
-            );
-          }
-          final visible = groups.entries
-              .where((e) => e.value.isNotEmpty)
-              .where((e) => _filter == null || e.key == _filter)
-              .toList();
-
-          return RefreshIndicator(
-            onRefresh: _refresh,
-            child: ListView(
-              padding: const EdgeInsets.only(bottom: SunSpacing.xl),
+        onRetry: () => setState(() => _future = _load()),
+        builder: (context, data) {
+          final tasks = data.tasks.where(_matches).toList();
+          final overdue = data.tasks.where(_overdue).length;
+          final approvals = widget.repository.pendingApprovals;
+          return ListView(
+              padding: const EdgeInsets.fromLTRB(16, 1, 16, 20),
               children: [
-                _FilterRow(
-                  groups: groups,
-                  selected: _filter,
-                  onChanged: (b) => setState(() => _filter = b),
+                SingleChildScrollView(
+                  scrollDirection: Axis.horizontal,
+                  child: Row(children: [
+                    for (final (filter, label) in [
+                      (_Filter.mine, 'Của tôi'),
+                      (_Filter.today, 'Hôm nay'),
+                      (
+                        _Filter.overdue,
+                        overdue == 0 ? 'Quá hạn' : 'Quá hạn $overdue'
+                      ),
+                      (_Filter.done, 'Đã xong'),
+                    ])
+                      Padding(
+                        padding: const EdgeInsets.only(right: 7),
+                        child: ChoiceChip(
+                          label: Text(label),
+                          selected: _filter == filter,
+                          showCheckmark: false,
+                          selectedColor: SunColors.primary,
+                          backgroundColor: Colors.white,
+                          labelStyle: TextStyle(
+                              color: _filter == filter
+                                  ? Colors.white
+                                  : SunColors.ink),
+                          shape: const StadiumBorder(),
+                          onSelected: (_) => setState(() => _filter = filter),
+                        ),
+                      ),
+                  ]),
                 ),
-                for (final entry in visible) ...[
-                  SunLegacySectionHeader(
-                    title: entry.key.label,
-                    count: entry.value.length,
-                    tone: _toneOf(entry.key),
+                const SizedBox(height: 8),
+                SunListCard(children: [
+                  SunListRow(
+                    title: 'Đề nghị duyệt',
+                    subtitle: 'Chờ bạn xử lý',
+                    onTap: widget.onApprovals,
+                    leading: const SunAvatar(
+                        icon: Icons.check_circle_outline,
+                        tone: SunTone.success,
+                        radius: 12),
+                    trailing: SunStatusBadge(
+                        label: '$approvals đang chờ', tone: SunTone.warning),
                   ),
-                  for (final task in entry.value)
-                    Padding(
-                      padding: const EdgeInsets.fromLTRB(
-                        SunSpacing.lg,
-                        0,
-                        SunSpacing.lg,
-                        SunSpacing.sm,
-                      ),
-                      child: _TaskCard(
-                        task: task,
-                        bucket: entry.key,
-                        onTap: () => widget.onOpenPath(task.webPath),
-                      ),
+                ]),
+                SunSectionHeader(
+                    title: 'Danh sách việc',
+                    actionLabel: _kanban ? 'Dạng danh sách' : 'Kanban',
+                    onAction: () => setState(() => _kanban = !_kanban)),
+                if (_kanban)
+                  _Kanban(lanes: [
+                    ('Quá hạn', tasks.where(_overdue).map(_row).toList()),
+                    (
+                      'Đang làm',
+                      tasks
+                          .where((task) => !_done(task) && !_overdue(task))
+                          .map(_row)
+                          .toList()
                     ),
-                ],
-              ],
-            ),
-          );
+                    ('Hoàn thành', tasks.where(_done).map(_row).toList()),
+                  ])
+                else
+                  SunListCard(children: [
+                    if (tasks.isEmpty)
+                      const SunEmptyState(
+                          icon: Icons.task_alt,
+                          title: 'Không có việc trong bộ lọc này.'),
+                    for (final task in tasks) _row(task),
+                  ]),
+                SunSectionHeader(
+                    title: 'Luồng hồ sơ', onAction: widget.onCases),
+                SunListCard(children: [
+                  if (data.cases.isEmpty)
+                    const SunEmptyState(
+                        icon: Icons.folder_open_outlined,
+                        title: 'Chưa có hồ sơ.'),
+                  for (final item in data.cases)
+                    CaseRow(item: item, onTap: () => widget.onCase(item)),
+                ]),
+              ]);
         },
-      ),
-    );
-  }
-
-  static SunTone _toneOf(TaskBucket bucket) => switch (bucket) {
-        TaskBucket.quaHan => SunTone.danger,
-        TaskBucket.homNay => SunTone.warning,
-        TaskBucket.sapToi => SunTone.info,
-        TaskBucket.choKhach => SunTone.neutral,
-        TaskBucket.chuaCoHan => SunTone.neutral,
-      };
+      );
 }
 
-class _FilterRow extends StatelessWidget {
-  const _FilterRow({
-    required this.groups,
-    required this.selected,
-    required this.onChanged,
-  });
-
-  final Map<TaskBucket, List<TaskItem>> groups;
-  final TaskBucket? selected;
-  final ValueChanged<TaskBucket?> onChanged;
+class _Kanban extends StatelessWidget {
+  const _Kanban({required this.lanes});
+  final List<(String, List<TaskRow>)> lanes;
 
   @override
-  Widget build(BuildContext context) {
-    return SingleChildScrollView(
-      scrollDirection: Axis.horizontal,
-      padding: const EdgeInsets.fromLTRB(
-        SunSpacing.lg,
-        SunSpacing.md,
-        SunSpacing.lg,
-        0,
-      ),
-      child: Row(
-        children: [
-          ChoiceChip(
-            label: const Text('Tất cả'),
-            selected: selected == null,
-            onSelected: (_) => onChanged(null),
-          ),
-          for (final entry
-              in groups.entries.where((e) => e.value.isNotEmpty)) ...[
-            const SizedBox(width: SunSpacing.sm),
-            ChoiceChip(
-              label: Text('${entry.key.label} ${entry.value.length}'),
-              selected: selected == entry.key,
-              onSelected: (_) => onChanged(entry.key),
-            ),
+  Widget build(BuildContext context) => SingleChildScrollView(
+        scrollDirection: Axis.horizontal,
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            for (final (name, rows) in lanes)
+              Container(
+                margin: const EdgeInsets.only(right: 12),
+                padding: const EdgeInsets.all(12),
+                width: 288,
+                decoration: BoxDecoration(
+                    color: const Color(0xFFEAF0F8),
+                    borderRadius: BorderRadius.circular(16)),
+                child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Text('$name · ${rows.length}',
+                          style: Theme.of(context).textTheme.titleMedium),
+                      if (rows.isEmpty)
+                        const SunEmptyState(
+                            icon: Icons.task_alt, title: 'Chưa có việc'),
+                      for (final row in rows) ...[
+                        const SizedBox(height: 9),
+                        SunCard(padding: EdgeInsets.zero, child: row)
+                      ],
+                    ]),
+              ),
           ],
-        ],
-      ),
-    );
-  }
-}
-
-class _TaskCard extends StatelessWidget {
-  const _TaskCard({
-    required this.task,
-    required this.bucket,
-    required this.onTap,
-  });
-
-  final TaskItem task;
-  final TaskBucket bucket;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final due = task.dueAt;
-    final overdue = bucket == TaskBucket.quaHan;
-    final dueLabel = due == null
-        ? 'Chưa đặt hạn'
-        : bucket == TaskBucket.homNay
-            ? 'Hạn ${formatTime(due)} hôm nay'
-            : 'Hạn ${formatShort(due)}';
-
-    return Card(
-      child: InkWell(
-        borderRadius: BorderRadius.circular(SunRadius.md),
-        onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.all(SunSpacing.md),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Expanded(
-                    child: Text(
-                      task.title,
-                      style: theme.textTheme.titleSmall,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                  ),
-                  const SizedBox(width: SunSpacing.sm),
-                  SunStatusChip(
-                    label: task.status.label,
-                    tone: _statusTone(task.status),
-                  ),
-                ],
-              ),
-              const SizedBox(height: SunSpacing.xs),
-              Text(
-                '${task.caseCode} · ${task.customerName}',
-                style: theme.textTheme.bodySmall,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-              ),
-              const SizedBox(height: SunSpacing.sm),
-              Row(
-                children: [
-                  Icon(
-                    Icons.schedule,
-                    size: 14,
-                    color: overdue ? SunColors.danger : SunColors.inkMuted,
-                  ),
-                  const SizedBox(width: SunSpacing.xs),
-                  Text(
-                    dueLabel,
-                    style: theme.textTheme.bodySmall?.copyWith(
-                      color: overdue ? SunColors.danger : null,
-                      fontWeight: overdue ? FontWeight.w600 : null,
-                    ),
-                  ),
-                  if (task.blockedBy != null) ...[
-                    const SizedBox(width: SunSpacing.md),
-                    const Icon(Icons.block, size: 14, color: SunColors.warning),
-                    const SizedBox(width: SunSpacing.xs),
-                    Expanded(
-                      child: Text(
-                        task.blockedBy!,
-                        style: theme.textTheme.bodySmall
-                            ?.copyWith(color: SunColors.warning),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                    ),
-                  ],
-                ],
-              ),
-            ],
-          ),
         ),
-      ),
-    );
-  }
-
-  static SunTone _statusTone(TaskStatus status) => switch (status) {
-        TaskStatus.choPhanCong => SunTone.neutral,
-        TaskStatus.dangLam => SunTone.primary,
-        TaskStatus.choKhach => SunTone.info,
-        TaskStatus.biChan => SunTone.warning,
-        TaskStatus.hoanThanh => SunTone.success,
-      };
+      );
 }

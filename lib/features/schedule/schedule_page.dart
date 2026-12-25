@@ -3,14 +3,13 @@ import 'package:flutter/material.dart';
 import '../../core/theme/sun_theme.dart';
 import '../../core/widgets/sun_widgets.dart';
 import '../../data/hub_repository.dart';
-import '../tasks/my_tasks_page.dart' show OpenWebPath;
 
 /// «Lịch làm việc» bản gốc: dải 14 ngày + danh sách mục của ngày đã chọn.
 /// Chi tiết và tạo mới mở trên web (tab Hub) để giữ một nguồn sự thật.
 class SchedulePage extends StatefulWidget {
   const SchedulePage({super.key, required this.onOpenPath});
 
-  final OpenWebPath onOpenPath;
+  final ValueChanged<String> onOpenPath;
 
   @override
   State<SchedulePage> createState() => _SchedulePageState();
@@ -226,7 +225,7 @@ class _EntryTile extends StatelessWidget {
   const _EntryTile({required this.entry, required this.onOpen});
 
   final ScheduleEntry entry;
-  final OpenWebPath onOpen;
+  final ValueChanged<String> onOpen;
 
   @override
   Widget build(BuildContext context) {

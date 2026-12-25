@@ -3,14 +3,13 @@ import 'package:flutter/material.dart';
 import '../../core/theme/sun_theme.dart';
 import '../../core/widgets/sun_widgets.dart';
 import '../../data/hub_repository.dart';
-import '../tasks/my_tasks_page.dart' show OpenWebPath;
 
 /// «Hồ sơ của tôi»: thẻ hồ sơ với tiến độ thu tiền và Smart Buttons
 /// (Công việc, Công nợ) mở đúng trang web tương ứng.
 class MyCasesPage extends StatefulWidget {
   const MyCasesPage({super.key, required this.onOpenPath});
 
-  final OpenWebPath onOpenPath;
+  final ValueChanged<String> onOpenPath;
 
   @override
   State<MyCasesPage> createState() => _MyCasesPageState();
@@ -100,7 +99,7 @@ class _CaseCard extends StatelessWidget {
   const _CaseCard({required this.item, required this.onOpen});
 
   final CaseSummary item;
-  final OpenWebPath onOpen;
+  final ValueChanged<String> onOpen;
 
   @override
   Widget build(BuildContext context) {

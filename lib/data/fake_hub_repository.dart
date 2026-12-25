@@ -132,48 +132,25 @@ class FakeHubRepository implements HubRepository {
   Future<List<CaseSummary>> myCases() async {
     await Future<void>.delayed(_latency);
     return [
-      CaseSummary(
-        code: 'HS-261126-10',
-        customerName: 'Công ty TNHH Ánh Dương',
-        serviceName: 'Thành lập doanh nghiệp',
-        status: 'Đang thực hiện',
-        totalValue: 11000000,
-        paidValue: 0,
-        openTasks: 2,
-        debtCount: 2,
-        nextDeadline: _day(1),
-      ),
-      CaseSummary(
-        code: 'HS-261201-03',
-        customerName: 'Nguyễn Văn Bình',
-        serviceName: 'Hộ kinh doanh cá thể',
-        status: 'Chờ khách',
-        totalValue: 4500000,
-        paidValue: 2000000,
-        openTasks: 2,
-        debtCount: 1,
-      ),
-      CaseSummary(
-        code: 'HS-261210-07',
-        customerName: 'Cửa hàng Hoa Mai',
-        serviceName: 'Khắc dấu, chữ ký số',
-        status: 'Mới',
-        totalValue: 3500000,
-        paidValue: 3500000,
-        openTasks: 2,
-        debtCount: 0,
-        nextDeadline: _day(2),
-      ),
-      CaseSummary(
-        code: 'HS-261115-01',
-        customerName: 'Công ty CP Minh Long',
-        serviceName: 'Kế toán trọn gói',
-        status: 'Hoàn thành',
-        totalValue: 20000000,
-        paidValue: 20000000,
-        openTasks: 0,
-        debtCount: 0,
-      ),
+      for (final (index, (service, total, paid, complete, steps, blocked)) in [
+        ('Thành lập doanh nghiệp', 11000000, 5500000, 2, 6, true),
+        ('Kê khai thuế tháng 12', 18000000, 9000000, 1, 3, false),
+        ('Đăng ký hộ kinh doanh', 10000000, 10000000, 0, 3, false),
+      ].indexed)
+        CaseSummary(
+          code: _codes[index],
+          customerName: _clients[index],
+          serviceName: service,
+          status: 'Đang thực hiện',
+          totalValue: total,
+          paidValue: paid,
+          openTasks: steps - complete,
+          debtCount: total > paid ? 1 : 0,
+          completedSteps: complete,
+          totalSteps: steps,
+          blocked: blocked,
+          nextDeadline: _day(index),
+        ),
     ];
   }
 
