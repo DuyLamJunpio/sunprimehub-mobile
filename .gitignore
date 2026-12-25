@@ -1,0 +1,29 @@
+# Flutter / Dart
+.dart_tool/
+.packages
+.pub-cache/
+.pub/
+build/
+*.iml
+.idea/
+.flutter-plugins
+.flutter-plugins-dependencies
+
+# Thư mục nền tảng do `flutter create .` sinh ra: giữ trong git sau khi sinh,
+# nhưng bỏ các sản phẩm build bên trong.
+android/.gradle/
+android/app/build/
+android/local.properties
+android/key.properties
+android/**/*.jks
+android/**/*.keystore
+ios/Pods/
+ios/.symlinks/
+ios/Flutter/ephemeral/
+ios/Flutter/Generated.xcconfig
+ios/Flutter/flutter_export_environment.sh
+ios/Runner.xcworkspace/xcuserdata/
+ios/Runner.xcodeproj/xcuserdata/
+
+# Bí mật
+*.env

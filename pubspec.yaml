@@ -1,0 +1,33 @@
+name: sunprimehub_mobile
+description: Ứng dụng di động SunPrimeHub (giai đoạn M0: vỏ WebView + tiện ích gốc).
+publish_to: "none"
+version: 0.1.0+1
+
+environment:
+  sdk: ^3.6.0
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_localizations:
+    sdk: flutter
+
+  # Vỏ web: hiển thị SunPrimeHub (giao diện v2 đã đáp ứng 390x844 và 320x700).
+  webview_flutter: ^4.10.0
+  webview_flutter_android: ^4.3.0
+  webview_flutter_wkwebview: ^3.18.0
+
+  # Tiện ích gốc giai đoạn M0.
+  connectivity_plus: ^6.1.0
+  shared_preferences: ^2.3.0
+  local_auth: ^2.3.0
+  url_launcher: ^6.3.0
+  package_info_plus: ^8.1.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^5.0.0
+
+flutter:
+  uses-material-design: true
