@@ -12,6 +12,8 @@ import '../cases/case_flow_page.dart';
 import '../../core/widgets/sun_widgets.dart';
 import '../dashboard/dashboard_page.dart';
 import '../notifications/notifications_page.dart';
+import '../inbox/ai_page.dart';
+import '../inbox/inbox_page.dart';
 import '../schedule/schedule_page.dart';
 import '../tasks/my_tasks_page.dart';
 import 'hub_web_view.dart';
@@ -85,15 +87,18 @@ class _AppShellState extends State<AppShell> {
           appBar: HubTopBar(
             title: Text(title, maxLines: 1, overflow: TextOverflow.ellipsis),
             onBack: () => Navigator.of(context).pop(),
-            onAI: _openAI,
+            onAI: () => _openAI(
+                body is CaseFlowPage ? AiContext.caseFile : AiContext.overview),
             onAlerts: _openAlerts,
           ),
           body: body,
         ),
       ));
 
-  void _openAI() =>
-      _open(Scaffold(appBar: AppBar(title: const Text('Trợ lý AI'))));
+  void _openAI([AiContext scope = AiContext.overview]) {
+    Navigator.of(context, rootNavigator: true)
+        .push(_route(AiPage(initialScope: scope)));
+  }
 
   void _openAlerts() => _open(NotificationsPage(onOpenPath: _openWeb));
 
@@ -115,7 +120,7 @@ class _AppShellState extends State<AppShell> {
             onApprovals: () => _openWeb('/de-nghi-thanh-toan'),
           ),
         HubTab.calendar => SchedulePage(repository: widget.repository),
-        HubTab.inbox => const SizedBox.expand(),
+        HubTab.inbox => InboxPage(onAI: _openAI),
         HubTab.more =>
           MyCasesPage(repository: widget.repository, onCase: _openCase),
       };
