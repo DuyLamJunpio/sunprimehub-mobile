@@ -93,3 +93,11 @@ Sau khi đối chiếu mã web main `341e1f38` (xem `TAI-LIEU-GOC.md`,
 | 6 | Web cấm hộp thoại `window.confirm`; mọi thao tác huỷ/xoá qua dialog 2 nút, nút «Quay lại kiểm tra» được focus trước | Dialog trong app theo đúng mẫu (`settings_sheet` đăng xuất đã làm vậy) | Giữ |
 | 7 | Tiền: `1.500.000 đ`, dấu trừ U+2212, không số lẻ; ngày `dd/mm/yyyy`; múi giờ Asia/Ho_Chi_Minh | `formatVnd` cần đổi dấu trừ sang U+2212; không dùng `NumberFormat.currency` mặc định («₫») | Việc nhỏ, làm cùng M1 |
 | 8 | Staging chỉ nghe 127.0.0.1:18300, chưa có URL công khai | `AppEnvironment.staging` chỉ hiện khi có `--dart-define=SUNPRIME_STAGING_URL` (đang đúng) | Giữ |
+
+## 8. Quyết định 26/12/2026 (chủ dự án)
+
+| # | Quyết định | Ảnh hưởng |
+|---|---|---|
+| 1 | Màu chủ đạo app `#255ce0` theo bản mẫu v1.2 | `lib/core/theme/sun_theme.dart` đổi seed; web giữ `#2563eb` |
+| 2 | Tab Tin nhắn hiển thị ngay từ M1 | M1–M2 chỉ có mục Trợ lý AI ghim + trạng thái trống; hội thoại nối ở M3 |
+| 3 | Bottom navigation 5 mục theo bản mẫu: Tổng quan · Công việc · Lịch · Tin nhắn · Thêm | thay 5 tab của M0 (Việc, Lịch, Hub, Hồ sơ, Thông báo); Thông báo chuyển lên chuông ở thanh tiêu đề |

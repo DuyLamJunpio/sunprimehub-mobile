@@ -65,7 +65,7 @@ Không thêm mục thứ sáu. Tin nhắn hiện huy hiệu số chưa đọc.
 | chữ chính | `#18253e` | |
 | chữ phụ | `#63738d` | |
 | đường kẻ | `#e6eaf2` | |
-| xanh chủ đạo | `#255ce0` | web dùng `#2563eb`; chọn một, đề xuất giữ `#2563eb` của web để khớp nhận diện |
+| xanh chủ đạo | `#255ce0` | **Đã chốt 26/12**: app dùng màu bản mẫu; web giữ `#2563eb`, không đổi web |
 | xanh tím AI | `#6c41cf` nền `#efeaff` | chỉ cho AI |
 | xanh lá | `#008364` | thành công, đã xong |
 | cam | `#a45b0a` nền `#fff1d8` | cảnh báo, sắp hạn |
@@ -150,7 +150,7 @@ màn Tổng quan và Công việc với `FakeHubRepository`; `flutter analyze` 0
 
 ## 10. Điểm chủ dự án cần chốt
 
-1. Màu chủ đạo: `#255ce0` (bản mẫu) hay `#2563eb` (web)? Đề xuất `#2563eb`.
+1. ~~Màu chủ đạo~~ Đã chốt: `#255ce0` theo bản mẫu.
 2. Staging cần URL công khai (Cloudflare Tunnel thứ hai) để bấm thử trên điện thoại thật.
 3. Phân phối nội bộ: TestFlight + APK ký, hay lên cửa hàng?
-4. Tin nhắn ở M3: chấp nhận tab Tin nhắn chỉ hiện Trợ lý AI ghim (chưa có backend) trong M1–M2, hay ẩn tab tới M3?
+4. ~~Tab Tin nhắn~~ Đã chốt: giữ hiển thị từ M1, trong M1–M2 chỉ có Trợ lý AI ghim và trạng thái trống «Tin nhắn sẽ có ở đợt sau»; danh sách hội thoại nối ở M3.
