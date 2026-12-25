@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import '../../core/flutter_ui.dart';
 
 import '../../core/theme/sun_theme.dart';
 import '../../core/widgets/sun_content.dart';
@@ -11,9 +11,10 @@ class CaseTimeline extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (steps.isEmpty)
+    if (steps.isEmpty) {
       return const SunEmptyState(
           icon: Icons.account_tree_outlined, title: 'Chưa có bước quy trình.');
+    }
     return Column(children: [
       for (final (index, step) in steps.indexed)
         _TimelineStep(

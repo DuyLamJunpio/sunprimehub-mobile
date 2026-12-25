@@ -1,7 +1,6 @@
 import 'dart:io';
 
-import 'package:flutter/cupertino.dart';
-import 'package:flutter/material.dart';
+import '../flutter_ui.dart';
 
 /// Token của bản mẫu SunPrimeHub Mobile v1.2.
 abstract final class SunColors {
@@ -16,15 +15,15 @@ abstract final class SunColors {
   static const Color canvas = Color(0xFFF5F7FB);
 
   static const Color success = Color(0xFF008364);
-  static const Color successSoft = Color(0xFFE2F6EF);
+  static const Color successSoft = Color(0xFFDEF7F0);
   static const Color warning = Color(0xFFA45B0A);
   static const Color warningSoft = Color(0xFFFFF1D8);
   static const Color danger = Color(0xFFC53C4C);
   static const Color dangerSoft = Color(0xFFFFEAEC);
-  static const Color info = Color(0xFF0369A1);
-  static const Color infoSoft = Color(0xFFE0F2FE);
+  static const Color info = Color(0xFF08778F);
+  static const Color infoSoft = Color(0xFFDEF5FB);
   static const Color neutral = Color(0xFF63738D);
-  static const Color neutralSoft = Color(0xFFEEF2F7);
+  static const Color neutralSoft = Color(0xFFEAF0F6);
 }
 
 abstract final class SunSpacing {
@@ -90,6 +89,10 @@ ThemeData buildSunTheme() {
         borderRadius: BorderRadius.circular(SunRadius.lg),
         side: const BorderSide(color: SunColors.line),
       ),
+    ),
+    filledButtonTheme: FilledButtonThemeData(
+      style: FilledButton.styleFrom(
+          minimumSize: const Size(0, SunButtonHeight.large)),
     ),
     dividerTheme: const DividerThemeData(color: SunColors.line, space: 1),
     chipTheme: ChipThemeData(

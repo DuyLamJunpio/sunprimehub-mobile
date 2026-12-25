@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import '../flutter_ui.dart';
 
 import '../theme/sun_theme.dart';
 
@@ -41,14 +41,14 @@ class SunPill extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Material(
-        borderRadius: BorderRadius.circular(99),
+        borderRadius: BorderRadius.circular(8),
         color: tone.bg,
         child: InkWell(
-          borderRadius: BorderRadius.circular(99),
+          borderRadius: BorderRadius.circular(8),
           onTap: onTap,
           child: Padding(
             padding: EdgeInsets.symmetric(
-                horizontal: 9, vertical: onTap == null ? 3 : 7),
+                horizontal: 8, vertical: onTap == null ? 4 : 7),
             child: Row(mainAxisSize: MainAxisSize.min, children: [
               if (icon != null) ...[
                 Icon(icon, size: 14, color: tone.fg),

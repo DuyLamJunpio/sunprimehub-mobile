@@ -1,6 +1,6 @@
 import 'dart:math' as math;
 
-import 'package:flutter/material.dart';
+import '../../core/flutter_ui.dart';
 
 import '../../core/theme/sun_theme.dart';
 import '../../core/widgets/sun_content.dart';
@@ -193,9 +193,10 @@ class ScheduleTimeline extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (entries.isEmpty)
+    if (entries.isEmpty) {
       return const SunEmptyState(
           icon: Icons.event_available_outlined, title: 'Chưa có cuộc hẹn.');
+    }
     final sorted = [...entries]
       ..sort((left, right) => left.start.compareTo(right.start));
     final laneEnds = <int>[];

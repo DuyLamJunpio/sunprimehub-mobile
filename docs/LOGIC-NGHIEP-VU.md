@@ -446,6 +446,8 @@ App mobile giai đoạn 1: chỉ cần hiển thị kết quả tóm tắt nếu
 | `docs/erp-2.0/finance-core/HOP-DONG.md` | `thanh-toan?trang_thai=chua_den_han` | `DebtLedger::STATUSES` không có `chua_den_han` ở ô `trang_thai` (chỉ có trong nhóm đo) |
 | Yêu cầu tài liệu này | `/thanh-toan?ho_so=` | `PaymentController::index` chỉ nhận `q`, `trang_thai` |
 | `docs/nhan-tin/KE-HOACH.md` 11 | `@AI`, hộp AI trả lời | Chưa làm; `send` bị khoá ở kiểu `assistant` |
+| Bản mẫu và MASTER-PROMPT ghi đường dẫn Đề nghị duyệt | `/de-nghi-thanh-toan` | `approval.index` là GET `/de-nghi` tại SHA web `341e1f38`. `/de-nghi-thanh-toan/{paymentRequest}` mở tệp phiếu đã phát hành. |
+| Mục «Tài liệu» trong tab Thêm | Trang danh sách riêng | Web đặt tài liệu trong `/ho-so/{case}?tab=tai-lieu`. M1-UI mở danh sách `/ho-so` để chọn hồ sơ trên web. |
 
 ## 11. Bảng tra nhanh đường dẫn web để app mở
 
@@ -456,6 +458,8 @@ App mobile giai đoạn 1: chỉ cần hiển thị kết quả tóm tắt nếu
 | Việc của tôi / Kanban | `/cong-viec`, `/cong-viec/kanban` | `cong_viec` |
 | Thời gian biểu | `/thoi-gian-bieu?kieu=&ngay=&che_do=&nguoi=` | `cong_viec` (route `schedule.*`) |
 | Hồ sơ | `/ho-so`, `/ho-so/{case}` | `ho_so` (+ `AssignedWorkPass`) |
+| Đề nghị duyệt | `/de-nghi` | Workflow, theo quyền của `ApprovalController` |
+| Tài liệu | `/ho-so/{case}?tab=tai-lieu` | `CaseFilePolicy::view`. Vào từ danh sách `/ho-so` khi chưa chọn hồ sơ |
 | Báo giá, Dịch vụ đã chốt | `/bao-gia`, `/dich-vu-da-chot` | `kinh_doanh` |
 | Hợp đồng | `/hop-dong`, `/hop-dong/{contract}` | `kinh_doanh` |
 | Khách, người liên hệ, cơ hội, hoạt động | `/khach-hang`, `/nguoi-lien-he`, `/co-hoi`, `/hoat-dong` | `khach_hang_crm` |

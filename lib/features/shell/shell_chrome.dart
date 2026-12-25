@@ -1,6 +1,6 @@
 import 'dart:io';
 
-import 'package:flutter/material.dart';
+import '../../core/flutter_ui.dart';
 
 import '../../core/theme/sun_theme.dart';
 import '../../core/widgets/sun_icon.dart';
@@ -72,32 +72,36 @@ class _TabButton extends StatelessWidget {
         onTap: onTap,
         child: ConstrainedBox(
           constraints: const BoxConstraints(minHeight: 54),
-          child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-            Container(
-              width: Platform.isIOS ? 48 : 56,
-              height: Platform.isIOS ? 27 : 31,
-              decoration: BoxDecoration(
-                color: selected && !Platform.isIOS
-                    ? const Color(0xFFDFEBFF)
-                    : null,
-                borderRadius: BorderRadius.circular(17),
-              ),
-              child: Center(
-                  child: Badge.count(
-                count: unread,
-                isLabelVisible: unread > 0,
-                backgroundColor: SunColors.danger,
-                child: SunIcon(tab.glyph, color: color, selected: selected),
-              )),
-            ),
-            const SizedBox(height: 4),
-            Text(tab.label,
-                textAlign: TextAlign.center,
-                style: TextStyle(
-                    color: color,
-                    fontSize: 11,
-                    fontWeight: selected ? FontWeight.w700 : FontWeight.w500)),
-          ]),
+          child: Column(
+              mainAxisSize: MainAxisSize.min,
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Container(
+                  width: Platform.isIOS ? 48 : 56,
+                  height: Platform.isIOS ? 27 : 31,
+                  decoration: BoxDecoration(
+                    color: selected && !Platform.isIOS
+                        ? const Color(0xFFDFEBFF)
+                        : null,
+                    borderRadius: BorderRadius.circular(17),
+                  ),
+                  child: Center(
+                      child: Badge.count(
+                    count: unread,
+                    isLabelVisible: unread > 0,
+                    backgroundColor: SunColors.danger,
+                    child: SunIcon(tab.glyph, color: color, selected: selected),
+                  )),
+                ),
+                const SizedBox(height: 4),
+                Text(tab.label,
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                        color: color,
+                        fontSize: 11,
+                        fontWeight:
+                            selected ? FontWeight.w700 : FontWeight.w500)),
+              ]),
         ),
       ),
     );

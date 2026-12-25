@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:flutter/material.dart';
+import '../../core/flutter_ui.dart';
 import 'package:local_auth/local_auth.dart';
 
 /// Khoá ứng dụng bằng vân tay/Face ID khi quay lại sau một khoảng nghỉ.

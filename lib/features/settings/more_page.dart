@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import '../../core/flutter_ui.dart';
 
 import '../../core/app_config.dart';
 import '../../core/preferences.dart';
@@ -114,8 +114,9 @@ class _MorePageState extends State<MorePage> {
   @override
   Widget build(BuildContext context) => SunAsyncContent(
         future: _profile,
-        onRetry: () =>
-            setState(() => _profile = widget.repository.loadProfile()),
+        onRetry: () => setState(() {
+          _profile = widget.repository.loadProfile();
+        }),
         builder: (context, profile) => ListView(
             padding: const EdgeInsets.fromLTRB(16, 1, 16, 20),
             children: [

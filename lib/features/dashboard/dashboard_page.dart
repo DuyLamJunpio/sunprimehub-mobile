@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import '../../core/flutter_ui.dart';
 
 import '../../core/theme/sun_theme.dart';
 import '../../core/app_config.dart';
@@ -55,7 +55,9 @@ class _DashboardPageState extends State<DashboardPage> {
   @override
   Widget build(BuildContext context) => SunAsyncContent(
         future: _future,
-        onRetry: () => setState(() => _future = _load()),
+        onRetry: () => setState(() {
+          _future = _load();
+        }),
         builder: (context, data) {
           final now = widget.repository.now;
           final today =

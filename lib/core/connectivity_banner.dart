@@ -1,7 +1,7 @@
 import 'dart:async';
 
 import 'package:connectivity_plus/connectivity_plus.dart';
-import 'package:flutter/material.dart';
+import 'flutter_ui.dart';
 
 /// Dải thông báo «Mất kết nối» phía trên nội dung. Tự ẩn khi mạng trở lại.
 class ConnectivityBanner extends StatefulWidget {

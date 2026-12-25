@@ -2,8 +2,9 @@ part of 'hub_repository.dart';
 
 /// Dữ liệu mẫu hư cấu để dựng và xem giao diện khi chưa có API.
 class FakeHubRepository extends HubRepository {
-  FakeHubRepository({DateTime? now})
-      : _now = now ?? DateTime(2026, 12, 25, 9, 41) {
+  FakeHubRepository({DateTime? now, int unreadMessages = 0})
+      : _now = now ?? DateTime(2026, 12, 25, 9, 41),
+        unreadMessageCount = ValueNotifier<int>(unreadMessages) {
     _notifications = _seedNotifications();
     _unread.value = _notifications.where((n) => !n.isRead).length;
   }
@@ -27,7 +28,7 @@ class FakeHubRepository extends HubRepository {
   final ValueNotifier<int> _unread = ValueNotifier<int>(0);
 
   @override
-  final ValueListenable<int> unreadMessageCount = ValueNotifier<int>(0);
+  final ValueListenable<int> unreadMessageCount;
 
   static const Duration _latency = Duration(milliseconds: 250);
 

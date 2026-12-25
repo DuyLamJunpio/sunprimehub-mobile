@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import '../../core/flutter_ui.dart';
 
 import '../../core/widgets/sun_content.dart';
 import '../../core/widgets/sun_widgets.dart';
@@ -21,7 +21,9 @@ class _MyCasesPageState extends State<MyCasesPage> {
   @override
   Widget build(BuildContext context) => SunAsyncContent(
         future: _future,
-        onRetry: () => setState(() => _future = widget.repository.myCases()),
+        onRetry: () => setState(() {
+          _future = widget.repository.myCases();
+        }),
         builder: (context, items) => ListView(
           padding: const EdgeInsets.fromLTRB(16, 1, 16, 20),
           children: [

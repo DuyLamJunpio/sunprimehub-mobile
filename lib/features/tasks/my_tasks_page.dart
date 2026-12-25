@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import '../../core/flutter_ui.dart';
 
 import '../../core/theme/sun_theme.dart';
 import '../../core/widgets/sun_content.dart';
@@ -68,7 +68,9 @@ class _MyTasksPageState extends State<MyTasksPage> {
   @override
   Widget build(BuildContext context) => SunAsyncContent(
         future: _future,
-        onRetry: () => setState(() => _future = _load()),
+        onRetry: () => setState(() {
+          _future = _load();
+        }),
         builder: (context, data) {
           final tasks = data.tasks.where(_matches).toList();
           final overdue = data.tasks.where(_overdue).length;

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'core/flutter_ui.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 
 import 'core/app_config.dart';
@@ -35,8 +35,10 @@ class _SunPrimeHubAppState extends State<SunPrimeHubApp> {
       locale: const Locale('vi', 'VN'),
       supportedLocales: const [Locale('vi', 'VN'), Locale('en', 'US')],
       localizationsDelegates: const [
+        // ignore: deprecated_member_use
         GlobalMaterialLocalizations.delegate,
         GlobalWidgetsLocalizations.delegate,
+        // ignore: deprecated_member_use
         GlobalCupertinoLocalizations.delegate,
       ],
       home: ListenableBuilder(

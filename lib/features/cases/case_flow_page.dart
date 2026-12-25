@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import '../../core/flutter_ui.dart';
 
 import '../../core/theme/sun_theme.dart';
 import '../../core/widgets/sun_content.dart';
@@ -23,8 +23,9 @@ class _CaseFlowPageState extends State<CaseFlowPage> {
   @override
   Widget build(BuildContext context) => SunAsyncContent(
         future: _future,
-        onRetry: () =>
-            setState(() => _future = widget.repository.caseDetail(widget.code)),
+        onRetry: () => setState(() {
+          _future = widget.repository.caseDetail(widget.code);
+        }),
         builder: (context, item) {
           if (item == null) {
             return const SunEmptyState(

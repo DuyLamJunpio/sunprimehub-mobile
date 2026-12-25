@@ -1,14 +1,13 @@
-import 'package:flutter/material.dart';
+import '../flutter_ui.dart';
 
 class SunProfilePortrait extends StatelessWidget {
   const SunProfilePortrait({super.key});
 
   @override
   Widget build(BuildContext context) => Stack(children: [
-        ClipOval(
+        const ClipOval(
             child: CustomPaint(
-                size: const Size.square(43),
-                painter: const _PortraitPainter())),
+                size: Size.square(43), painter: _PortraitPainter())),
         Positioned(
           right: 0,
           bottom: 0,

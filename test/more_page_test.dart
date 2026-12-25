@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:sunprimehub_mobile/core/flutter_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:sunprimehub_mobile/core/preferences.dart';

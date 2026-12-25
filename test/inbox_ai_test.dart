@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:sunprimehub_mobile/core/flutter_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sunprimehub_mobile/features/inbox/ai_page.dart';
 import 'package:sunprimehub_mobile/features/inbox/inbox_page.dart';

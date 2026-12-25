@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import '../../core/flutter_ui.dart';
 
 /// Minh hoạ trong thẻ tiến độ của bản mẫu v1.2.
 class DashboardArt extends CustomPainter {

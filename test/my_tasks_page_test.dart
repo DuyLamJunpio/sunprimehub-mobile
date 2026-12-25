@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:sunprimehub_mobile/core/flutter_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sunprimehub_mobile/data/hub_repository.dart';
 import 'package:sunprimehub_mobile/features/tasks/my_tasks_page.dart';

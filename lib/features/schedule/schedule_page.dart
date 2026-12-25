@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import '../../core/flutter_ui.dart';
 
 import '../../core/theme/sun_theme.dart';
 import '../../core/widgets/sun_content.dart';
@@ -112,7 +112,9 @@ class _SchedulePageState extends State<SchedulePage> {
         Expanded(
             child: SunAsyncContent(
           future: _future,
-          onRetry: () => setState(() => _future = _load()),
+          onRetry: () => setState(() {
+            _future = _load();
+          }),
           builder: (context, entries) {
             final filtered = entries
                 .where((item) => _source == null || item.kind == _source)

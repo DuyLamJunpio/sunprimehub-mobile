@@ -1,7 +1,6 @@
 import 'dart:io';
 
-import 'package:flutter/cupertino.dart';
-import 'package:flutter/material.dart';
+import '../../core/flutter_ui.dart';
 
 import '../../core/app_config.dart';
 import '../../core/preferences.dart';
@@ -64,6 +63,13 @@ class _AppShellState extends State<AppShell> {
     }
   }
 
+  void _showTabRoot(HubTab tab) {
+    if (tab != _tab) {
+      _navigators[tab]!.currentState?.popUntil((route) => route.isFirst);
+    }
+    _switchTab(tab);
+  }
+
   void _openCases() => _openSubpage(
         'Hồ sơ dịch vụ',
         MyCasesPage(repository: widget.repository, onCase: _openCase),
@@ -122,7 +128,7 @@ class _AppShellState extends State<AppShell> {
     if (uri.pathSegments case ['ho-so', final code]) {
       _openCaseCode(code);
     } else if (uri.path == '/thoi-gian-bieu') {
-      _switchTab(HubTab.calendar);
+      _showTabRoot(HubTab.calendar);
     } else {
       _openWeb(path);
     }
@@ -131,8 +137,8 @@ class _AppShellState extends State<AppShell> {
   Widget _tabPage(HubTab tab) => switch (tab) {
         HubTab.dashboard => DashboardPage(
             repository: widget.repository,
-            onWork: () => _switchTab(HubTab.work),
-            onCalendar: () => _switchTab(HubTab.calendar),
+            onWork: () => _showTabRoot(HubTab.work),
+            onCalendar: () => _showTabRoot(HubTab.calendar),
             onCases: _openCases,
             onCase: _openCase,
             onTask: _openTask,
@@ -186,8 +192,11 @@ class _AppShellState extends State<AppShell> {
                 enabled: _tab == tab,
                 child: NavigatorPopHandler<Object?>(
                   enabled: _tab == tab,
-                  onPopWithResult: (result) =>
-                      _navigators[tab]!.currentState!.pop(result),
+                  onPopWithResult: (result) {
+                    if (_tab == tab) {
+                      _navigators[tab]!.currentState!.maybePop(result);
+                    }
+                  },
                   child: Navigator(
                       key: _navigators[tab],
                       onGenerateRoute: (_) => _route(_root(tab))),
