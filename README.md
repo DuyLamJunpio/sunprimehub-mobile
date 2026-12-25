@@ -24,30 +24,24 @@ mobile/
   test/app_config_test.dart
 ```
 
-Thư mục `android/` và `ios/` **chưa có trong git**: chúng do Flutter sinh ra ở
-bước 2 dưới đây (sau khi sinh thì commit vào).
+Ngoài WebView còn bốn tab gốc đọc qua `lib/data/hub_repository.dart`
+(hiện là dữ liệu giả lập `FakeHubRepository`; M1 thay bằng bản gọi API):
+`features/tasks` Việc của tôi, `features/schedule` Lịch làm việc,
+`features/cases` Hồ sơ của tôi, `features/notifications` Thông báo. Khung tab
+ở `features/home/home_shell.dart`; token thiết kế ở `core/theme/sun_theme.dart`.
 
-## Dựng lần đầu (máy Windows đang có Android Studio + SDK)
+Thư mục `android/` và `ios/` đã được sinh bằng `flutter create` (gói
+`vn.sunprime.sunprimehub_mobile`) và nằm trong git, kèm quyền INTERNET,
+USE_BIOMETRIC, `FlutterFragmentActivity` và `NSFaceIDUsageDescription`.
 
-1. Cài Flutter SDK (bản stable 3.27 trở lên), thêm `flutter\bin` vào PATH,
-   rồi `flutter doctor` cho tới khi phần Android xanh. Java dùng JBR của
-   Android Studio: `flutter config --jdk-dir "C:\Program Files\Android\Android Studio\jbr"`.
-2. Sinh thư mục nền tảng (chỉ lần đầu):
+## Dựng (máy Windows đang có Android Studio + SDK)
 
-   ```powershell
-   cd mobile
-   flutter create . --org vn.sunprime --project-name sunprimehub_mobile --platforms android,ios
-   ```
-
-   Lệnh này không ghi đè các tệp đã có trong `lib/` và `pubspec.yaml`.
-3. Khai báo quyền:
-   - Android `android/app/src/main/AndroidManifest.xml`: thêm
-     `<uses-permission android:name="android.permission.INTERNET"/>` và
-     `<uses-permission android:name="android.permission.USE_BIOMETRIC"/>`;
-     `MainActivity` kế thừa `FlutterFragmentActivity` (yêu cầu của `local_auth`).
-   - iOS `ios/Runner/Info.plist`: thêm `NSFaceIDUsageDescription`
-     («Mở khoá SunPrimeHub bằng Face ID»).
-4. Chạy:
+1. Flutter SDK 3.50.4 stable đã cài tại `D:\src\flutter` (25/12/2026). Thêm
+   `D:\src\flutter\bin` vào PATH người dùng, hoặc gọi đầy đủ
+   `D:\src\flutter\bin\flutter.bat`. JDK đã trỏ vào JBR của Android Studio.
+   `flutter doctor` chỉ còn cảnh báo Visual Studio (chỉ cần cho app Windows,
+   bỏ qua).
+2. Chạy:
 
    ```powershell
    flutter pub get

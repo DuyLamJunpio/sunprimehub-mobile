@@ -1,5 +1,5 @@
 name: sunprimehub_mobile
-description: Ứng dụng di động SunPrimeHub (giai đoạn M0: vỏ WebView + tiện ích gốc).
+description: "Ứng dụng di động SunPrimeHub (giai đoạn M0, vỏ WebView và tiện ích gốc)."
 publish_to: "none"
 version: 0.1.0+1
 

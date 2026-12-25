@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -19,10 +20,14 @@ class HubWebView extends StatefulWidget {
     super.key,
     required this.environment,
     required this.preferences,
+    this.openRequests,
   });
 
   final AppEnvironment environment;
   final AppPreferences preferences;
+
+  /// Yêu cầu mở trang từ các tab gốc (Việc, Lịch, Hồ sơ, Thông báo).
+  final ValueListenable<Uri?>? openRequests;
 
   @override
   State<HubWebView> createState() => _HubWebViewState();
@@ -36,9 +41,23 @@ class _HubWebViewState extends State<HubWebView> {
   bool _loadFailed = false;
   String? _title;
 
+  void _onOpenRequest() {
+    final uri = widget.openRequests?.value;
+    if (uri != null && widget.environment.owns(uri)) {
+      unawaited(_controller.loadRequest(uri));
+    }
+  }
+
+  @override
+  void dispose() {
+    widget.openRequests?.removeListener(_onOpenRequest);
+    super.dispose();
+  }
+
   @override
   void initState() {
     super.initState();
+    widget.openRequests?.addListener(_onOpenRequest);
     _controller = WebViewController()
       ..setJavaScriptMode(JavaScriptMode.unrestricted)
       ..setBackgroundColor(Colors.white)

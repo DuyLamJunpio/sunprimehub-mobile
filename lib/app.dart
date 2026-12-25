@@ -3,33 +3,35 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 
 import 'core/app_config.dart';
 import 'core/preferences.dart';
+import 'core/theme/sun_theme.dart';
+import 'data/hub_repository.dart';
+import 'features/home/home_shell.dart';
 import 'features/lock/biometric_gate.dart';
-import 'features/shell/hub_web_view.dart';
 
-/// Màu nhận diện SunPrime (xanh), khớp Design System V2 của bản web.
-const Color kSunPrimeBlue = Color(0xFF1D4ED8);
-
-class SunPrimeHubApp extends StatelessWidget {
-  const SunPrimeHubApp({super.key, required this.preferences});
+class SunPrimeHubApp extends StatefulWidget {
+  const SunPrimeHubApp({super.key, required this.preferences, this.repository});
 
   final AppPreferences preferences;
 
+  /// Cổng dữ liệu cho các tab gốc; mặc định là bản giả lập (M0).
+  final HubRepository? repository;
+
+  @override
+  State<SunPrimeHubApp> createState() => _SunPrimeHubAppState();
+}
+
+class _SunPrimeHubAppState extends State<SunPrimeHubApp> {
+  late final HubRepository _repository =
+      widget.repository ?? FakeHubRepository();
+
+  AppPreferences get preferences => widget.preferences;
+
   @override
   Widget build(BuildContext context) {
-    final colorScheme = ColorScheme.fromSeed(seedColor: kSunPrimeBlue);
-
     return MaterialApp(
       title: 'SunPrimeHub',
       debugShowCheckedModeBanner: false,
-      theme: ThemeData(
-        colorScheme: colorScheme,
-        useMaterial3: true,
-        appBarTheme: AppBarTheme(
-          backgroundColor: colorScheme.surface,
-          foregroundColor: colorScheme.onSurface,
-          elevation: 0,
-        ),
-      ),
+      theme: buildSunTheme(),
       locale: const Locale('vi', 'VN'),
       supportedLocales: const [Locale('vi', 'VN'), Locale('en', 'US')],
       localizationsDelegates: const [
@@ -43,10 +45,11 @@ class SunPrimeHubApp extends StatelessWidget {
           final environment = AppEnvironment.byKey(preferences.environmentKey);
           return BiometricGate(
             enabled: preferences.biometricLockEnabled,
-            child: HubWebView(
+            child: HomeShell(
               key: ValueKey<String>(environment.key),
               environment: environment,
               preferences: preferences,
+              repository: _repository,
             ),
           );
         },
