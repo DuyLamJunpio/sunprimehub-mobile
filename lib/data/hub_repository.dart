@@ -165,7 +165,7 @@ class CaseSummary {
 
   String get tasksPath => '/ho-so/$code#luong';
 
-  String get debtPath => '/thanh-toan?ho_so=$code';
+  String get debtPath => '/thanh-toan?q=$code';
 }
 
 enum NotificationKind { viec, lich, congNo, heThong }
@@ -418,7 +418,7 @@ class FakeHubRepository implements HubRepository {
           body: 'Nguyễn Văn Bình thanh toán 2.000.000 đ (SePay).',
           at: _now.subtract(const Duration(hours: 3)),
           kind: NotificationKind.congNo,
-          webPath: '/thanh-toan?ho_so=HS-261201-03',
+          webPath: '/thanh-toan?q=HS-261201-03',
         ),
         NotificationItem(
           id: 3,

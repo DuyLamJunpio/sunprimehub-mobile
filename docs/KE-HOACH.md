@@ -77,3 +77,19 @@ cho thấy cần (offline, camera chụp chứng từ, ký tay). Không đặt m
 - Tên gói: đề xuất `vn.sunprime.hub` (Android `applicationId`, iOS bundle id).
 - Có phát M0 qua Google Play / TestFlight hay chỉ cài APK nội bộ.
 - Thời điểm giao backend làm Sanctum + 4 nhóm API (M1).
+
+## 7. Điều chỉnh app rút ra từ bộ tài liệu 26/12/2026
+
+Sau khi đối chiếu mã web main `341e1f38` (xem `TAI-LIEU-GOC.md`,
+`GIAO-DIEN-WEB-V2.md`, `LOGIC-NGHIEP-VU.md`, `API-VA-DANG-NHAP.md`):
+
+| # | Phát hiện | Việc trong app | Trạng thái |
+|---|---|---|---|
+| 1 | Màn Thanh toán chỉ nhận `q`, `trang_thai`; không có tham số `ho_so` | `CaseSummary.debtPath` đổi sang `/thanh-toan?q=<mã hồ sơ>` | Đã sửa |
+| 2 | Đăng xuất web là `POST /dang-xuat` + CSRF; GET trả 405 | Không điều hướng tới `HubPaths.logout`; nút «Đăng xuất» của app xoá cookie/cache rồi về `/dang-nhap` (đang làm vậy). Khi có API M1 dùng `POST /api/v1/dang-xuat` | Giữ nguyên hành vi, không dùng hằng cho GET |
+| 3 | `notifications.id` là UUID | `NotificationItem.id` đổi `int` → `String` khi nối API thật | Chờ M1 |
+| 4 | Trạng thái bước web có 7 giá trị, app có 5 | Thêm ánh xạ theo bảng ở `LOGIC-NGHIEP-VU.md` mục 1 khi nối API | Chờ M1 |
+| 5 | `ScheduleItem` web không có trường địa điểm | Bỏ `location` khỏi `ScheduleEntry` hoặc để null | Chờ M1 |
+| 6 | Web cấm hộp thoại `window.confirm`; mọi thao tác huỷ/xoá qua dialog 2 nút, nút «Quay lại kiểm tra» được focus trước | Dialog trong app theo đúng mẫu (`settings_sheet` đăng xuất đã làm vậy) | Giữ |
+| 7 | Tiền: `1.500.000 đ`, dấu trừ U+2212, không số lẻ; ngày `dd/mm/yyyy`; múi giờ Asia/Ho_Chi_Minh | `formatVnd` cần đổi dấu trừ sang U+2212; không dùng `NumberFormat.currency` mặc định («₫») | Việc nhỏ, làm cùng M1 |
+| 8 | Staging chỉ nghe 127.0.0.1:18300, chưa có URL công khai | `AppEnvironment.staging` chỉ hiện khi có `--dart-define=SUNPRIME_STAGING_URL` (đang đúng) | Giữ |
