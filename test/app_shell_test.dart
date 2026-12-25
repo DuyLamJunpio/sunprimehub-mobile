@@ -7,9 +7,12 @@ import 'package:sunprimehub_mobile/data/hub_repository.dart';
 import 'package:sunprimehub_mobile/features/shell/shell_chrome.dart';
 import 'package:sunprimehub_mobile/features/dashboard/dashboard_page.dart';
 
+import 'support/connectivity_mock.dart';
+
 void main() {
   testWidgets('Khung 320 px giữ ngăn xếp riêng, xử lý quay lại và mở AI',
       (tester) async {
+    mockConnectivity();
     tester.view.physicalSize = const Size(320, 700);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);

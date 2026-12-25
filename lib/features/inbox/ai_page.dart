@@ -1,5 +1,3 @@
-import 'dart:io';
-
 import '../../core/flutter_ui.dart';
 
 import '../../core/theme/sun_theme.dart';
@@ -200,7 +198,9 @@ class _AiComposer extends StatelessWidget {
                 onPressed: () => onSend(input.text),
                 style: IconButton.styleFrom(backgroundColor: SunColors.ai),
                 icon: Icon(
-                    Platform.isIOS ? Icons.arrow_upward : Icons.send_outlined,
+                    Theme.of(context).platform == TargetPlatform.iOS
+                        ? Icons.arrow_upward
+                        : Icons.send_outlined,
                     size: 18),
               ),
             ]),

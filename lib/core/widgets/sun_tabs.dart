@@ -1,5 +1,3 @@
-import 'dart:io';
-
 import '../flutter_ui.dart';
 
 import '../theme/sun_theme.dart';
@@ -16,7 +14,7 @@ class SunTabs extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final ios = Platform.isIOS;
+    final ios = Theme.of(context).platform == TargetPlatform.iOS;
     return Container(
       padding: ios ? const EdgeInsets.all(4) : EdgeInsets.zero,
       decoration: ios

@@ -6,7 +6,6 @@ import 'package:url_launcher/url_launcher.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 
 import '../../core/app_config.dart';
-import '../../core/connectivity_banner.dart';
 import '../../core/preferences.dart';
 import '../settings/settings_sheet.dart';
 
@@ -200,11 +199,9 @@ class _HubWebViewState extends State<HubWebView> {
                 )
               : null,
         ),
-        body: ConnectivityBanner(
-          child: _loadFailed
-              ? _LoadFailed(onRetry: _reload, host: widget.environment.host)
-              : WebViewWidget(controller: _controller),
-        ),
+        body: _loadFailed
+            ? _LoadFailed(onRetry: _reload, host: widget.environment.host)
+            : WebViewWidget(controller: _controller),
       ),
     );
   }

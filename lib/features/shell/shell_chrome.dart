@@ -1,5 +1,3 @@
-import 'dart:io';
-
 import '../../core/flutter_ui.dart';
 
 import '../../core/theme/sun_theme.dart';
@@ -28,27 +26,29 @@ class HubBottomBar extends StatelessWidget {
   final int unread;
 
   @override
-  Widget build(BuildContext context) => Material(
-        color: Platform.isIOS ? Colors.white : const Color(0xFFFBFCFF),
-        child: DecoratedBox(
-          decoration: const BoxDecoration(
-              border: Border(top: BorderSide(color: SunColors.line))),
-          child: SafeArea(
-            top: false,
-            minimum: EdgeInsets.fromLTRB(
-                4, Platform.isIOS ? 5 : 9, 4, Platform.isIOS ? 1 : 5),
-            child: Row(children: [
-              for (final item in HubTab.values)
-                Expanded(
-                    child: _TabButton(
-                        tab: item,
-                        selected: item == tab,
-                        onTap: () => select(item),
-                        unread: item == HubTab.inbox ? unread : 0)),
-            ]),
-          ),
+  Widget build(BuildContext context) {
+    final ios = Theme.of(context).platform == TargetPlatform.iOS;
+    return Material(
+      color: ios ? Colors.white : const Color(0xFFFBFCFF),
+      child: DecoratedBox(
+        decoration: const BoxDecoration(
+            border: Border(top: BorderSide(color: SunColors.line))),
+        child: SafeArea(
+          top: false,
+          minimum: EdgeInsets.fromLTRB(4, ios ? 5 : 9, 4, ios ? 1 : 5),
+          child: Row(children: [
+            for (final item in HubTab.values)
+              Expanded(
+                  child: _TabButton(
+                      tab: item,
+                      selected: item == tab,
+                      onTap: () => select(item),
+                      unread: item == HubTab.inbox ? unread : 0)),
+          ]),
         ),
-      );
+      ),
+    );
+  }
 }
 
 class _TabButton extends StatelessWidget {
@@ -64,6 +64,7 @@ class _TabButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final ios = Theme.of(context).platform == TargetPlatform.iOS;
     final color = selected ? SunColors.primary : SunColors.inkMuted;
     return Semantics(
       selected: selected,
@@ -77,12 +78,10 @@ class _TabButton extends StatelessWidget {
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 Container(
-                  width: Platform.isIOS ? 48 : 56,
-                  height: Platform.isIOS ? 27 : 31,
+                  width: ios ? 48 : 56,
+                  height: ios ? 27 : 31,
                   decoration: BoxDecoration(
-                    color: selected && !Platform.isIOS
-                        ? const Color(0xFFDFEBFF)
-                        : null,
+                    color: selected && !ios ? const Color(0xFFDFEBFF) : null,
                     borderRadius: BorderRadius.circular(17),
                   ),
                   child: Center(
@@ -127,70 +126,71 @@ class HubTopBar extends StatelessWidget implements PreferredSizeWidget {
   Size get preferredSize => const Size.fromHeight(62);
 
   @override
-  Widget build(BuildContext context) => SafeArea(
-        bottom: false,
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
-          child: Row(children: [
-            if (onBack != null)
-              IconButton(
-                  onPressed: onBack,
-                  tooltip: 'Quay lại',
-                  icon: Icon(
-                      Platform.isIOS ? Icons.chevron_left : Icons.arrow_back)),
-            if (leading != null) ...[leading!, const SizedBox(width: 9)],
-            Expanded(
-                child: DefaultTextStyle(
-              style: const TextStyle(
-                  color: SunColors.ink,
-                  fontWeight: FontWeight.w700,
-                  fontSize: 21),
-              child: title,
-            )),
-            if (onAI != null)
-              Material(
-                color: Colors.transparent,
-                borderRadius: BorderRadius.circular(Platform.isIOS ? 20 : 13),
-                clipBehavior: Clip.antiAlias,
-                child: Ink(
-                  decoration: const BoxDecoration(
-                      gradient: LinearGradient(
-                          colors: [Color(0xFF3167EF), SunColors.ai])),
-                  child: InkWell(
-                    onTap: onAI,
-                    child: const Padding(
-                      padding:
-                          EdgeInsets.symmetric(horizontal: 10, vertical: 9),
-                      child: Row(children: [
-                        SunIcon(SunGlyph.spark, color: Colors.white, size: 19),
-                        SizedBox(width: 4),
-                        Text('AI',
-                            style: TextStyle(
-                                color: Colors.white,
-                                fontSize: 13,
-                                fontWeight: FontWeight.w700)),
-                      ]),
-                    ),
+  Widget build(BuildContext context) {
+    final ios = Theme.of(context).platform == TargetPlatform.iOS;
+    return SafeArea(
+      bottom: false,
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
+        child: Row(children: [
+          if (onBack != null)
+            IconButton(
+                onPressed: onBack,
+                tooltip: 'Quay lại',
+                icon: Icon(ios ? Icons.chevron_left : Icons.arrow_back)),
+          if (leading != null) ...[leading!, const SizedBox(width: 9)],
+          Expanded(
+              child: DefaultTextStyle.merge(
+            style: const TextStyle(
+                color: SunColors.ink,
+                fontWeight: FontWeight.w700,
+                fontSize: 21),
+            child: title,
+          )),
+          if (onAI != null)
+            Material(
+              color: Colors.transparent,
+              borderRadius: BorderRadius.circular(ios ? 20 : 13),
+              clipBehavior: Clip.antiAlias,
+              child: Ink(
+                decoration: const BoxDecoration(
+                    gradient: LinearGradient(
+                        colors: [Color(0xFF3167EF), SunColors.ai])),
+                child: InkWell(
+                  onTap: onAI,
+                  child: const Padding(
+                    padding: EdgeInsets.symmetric(horizontal: 10, vertical: 9),
+                    child: Row(children: [
+                      SunIcon(SunGlyph.spark, color: Colors.white, size: 19),
+                      SizedBox(width: 4),
+                      Text('AI',
+                          style: TextStyle(
+                              color: Colors.white,
+                              fontSize: 13,
+                              fontWeight: FontWeight.w700)),
+                    ]),
                   ),
                 ),
               ),
-            if (onAlerts != null) ...[
-              const SizedBox(width: 8),
-              IconButton(
-                onPressed: onAlerts,
-                tooltip: 'Thông báo',
-                style: IconButton.styleFrom(
-                    backgroundColor: Colors.white,
-                    side: const BorderSide(color: SunColors.line)),
-                icon: Badge(
-                    isLabelVisible: unread > 0,
-                    backgroundColor: SunColors.danger,
-                    child: const SunIcon(SunGlyph.bell,
-                        color: SunColors.ink, size: 21)),
-              ),
-            ],
-            if (trailing != null) trailing!,
-          ]),
-        ),
-      );
+            ),
+          if (onAlerts != null) ...[
+            const SizedBox(width: 8),
+            IconButton(
+              onPressed: onAlerts,
+              tooltip: 'Thông báo',
+              style: IconButton.styleFrom(
+                  backgroundColor: Colors.white,
+                  side: const BorderSide(color: SunColors.line)),
+              icon: Badge(
+                  isLabelVisible: unread > 0,
+                  backgroundColor: SunColors.danger,
+                  child: const SunIcon(SunGlyph.bell,
+                      color: SunColors.ink, size: 21)),
+            ),
+          ],
+          if (trailing != null) trailing!,
+        ]),
+      ),
+    );
+  }
 }

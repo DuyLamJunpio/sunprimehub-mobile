@@ -181,7 +181,7 @@ class _TodayProgress extends StatelessWidget {
               padding: const EdgeInsets.fromLTRB(18, 17, 18, 16),
               child: ConstrainedBox(
                 constraints: const BoxConstraints(minHeight: 117),
-                child: DefaultTextStyle(
+                child: DefaultTextStyle.merge(
                   style: const TextStyle(color: Colors.white, fontSize: 14),
                   child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,

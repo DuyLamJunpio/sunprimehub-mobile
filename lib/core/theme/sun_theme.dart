@@ -1,4 +1,4 @@
-import 'dart:io';
+import 'package:flutter/foundation.dart';
 
 import '../flutter_ui.dart';
 
@@ -64,7 +64,9 @@ ThemeData buildSunTheme() {
 
   return ThemeData(
     useMaterial3: true,
-    cupertinoOverrideTheme: Platform.isIOS ? buildSunCupertinoTheme() : null,
+    cupertinoOverrideTheme: defaultTargetPlatform == TargetPlatform.iOS
+        ? buildSunCupertinoTheme()
+        : null,
     colorScheme: scheme,
     scaffoldBackgroundColor: SunColors.canvas,
     appBarTheme: const AppBarTheme(

@@ -1,8 +1,9 @@
-import 'dart:io';
+import 'package:flutter/foundation.dart';
 
 import '../../core/flutter_ui.dart';
 
 import '../../core/app_config.dart';
+import '../../core/connectivity_banner.dart';
 import '../../core/preferences.dart';
 import '../../data/hub_repository.dart';
 import '../../core/widgets/sun_profile_portrait.dart';
@@ -39,7 +40,7 @@ class _AppShellState extends State<AppShell> {
     for (final tab in HubTab.values) tab: GlobalKey<NavigatorState>()
   };
 
-  Route<void> _route(Widget page) => Platform.isIOS
+  Route<void> _route(Widget page) => defaultTargetPlatform == TargetPlatform.iOS
       ? CupertinoPageRoute<void>(builder: (_) => page)
       : MaterialPageRoute<void>(builder: (_) => page);
 
@@ -186,23 +187,28 @@ class _AppShellState extends State<AppShell> {
   Widget build(BuildContext context) => HubScope(
         repository: widget.repository,
         child: Scaffold(
-          body: IndexedStack(index: _tab.index, children: [
-            for (final tab in HubTab.values)
-              TickerMode(
-                enabled: _tab == tab,
-                child: NavigatorPopHandler<Object?>(
-                  enabled: _tab == tab,
-                  onPopWithResult: (result) {
-                    if (_tab == tab) {
-                      _navigators[tab]!.currentState!.maybePop(result);
-                    }
-                  },
-                  child: Navigator(
-                      key: _navigators[tab],
-                      onGenerateRoute: (_) => _route(_root(tab))),
-                ),
-              ),
-          ]),
+          body: SafeArea(
+            bottom: false,
+            child: ConnectivityBanner(
+              child: IndexedStack(index: _tab.index, children: [
+                for (final tab in HubTab.values)
+                  TickerMode(
+                    enabled: _tab == tab,
+                    child: NavigatorPopHandler<Object?>(
+                      enabled: _tab == tab,
+                      onPopWithResult: (result) {
+                        if (_tab == tab) {
+                          _navigators[tab]!.currentState!.maybePop(result);
+                        }
+                      },
+                      child: Navigator(
+                          key: _navigators[tab],
+                          onGenerateRoute: (_) => _route(_root(tab))),
+                    ),
+                  ),
+              ]),
+            ),
+          ),
           bottomNavigationBar: ValueListenableBuilder<int>(
             valueListenable: widget.repository.unreadMessageCount,
             builder: (_, unread, __) =>
