@@ -136,8 +136,13 @@ class _SchedulePageState extends State<SchedulePage> {
                     title: _view == _View.list
                         ? '${calendarDate(_day)} – ${calendarDate(_shift(_day, 13))}'
                         : calendarHeading(_day),
-                    onAction: _filter,
-                    actionLabel: '${_source?.label ?? 'Tất cả nguồn'} ▾',
+                    trailing: TextButton(
+                      onPressed: _filter,
+                      child: Row(mainAxisSize: MainAxisSize.min, children: [
+                        Text(_source?.label ?? 'Tất cả nguồn'),
+                        const Icon(Icons.arrow_drop_down, size: 18),
+                      ]),
+                    ),
                   ),
                   if (daily) ...[
                     const SunSectionHeader(title: 'Mốc trong ngày'),

@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'flutter_ui.dart';
+import 'theme/sun_theme.dart';
 
 /// Dải thông báo «Mất kết nối» phía trên nội dung. Tự ẩn khi mạng trở lại.
 class ConnectivityBanner extends StatefulWidget {
@@ -41,23 +42,24 @@ class _ConnectivityBannerState extends State<ConnectivityBanner> {
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
     return Column(
       children: [
         if (_offline)
           Material(
-            color: scheme.errorContainer,
+            color: SunColors.dangerSoft,
             child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 11),
               child: Row(
                 children: [
-                  Icon(Icons.wifi_off,
-                      size: 18, color: scheme.onErrorContainer),
-                  const SizedBox(width: 8),
+                  const Icon(Icons.wifi_off, size: 18, color: SunColors.danger),
+                  const SizedBox(width: 11),
                   Expanded(
                     child: Text(
                       'Mất kết nối mạng. Dữ liệu đang hiển thị có thể đã cũ.',
-                      style: TextStyle(color: scheme.onErrorContainer),
+                      style: Theme.of(context)
+                          .textTheme
+                          .bodyMedium
+                          ?.copyWith(color: SunColors.danger, fontSize: 13),
                     ),
                   ),
                 ],

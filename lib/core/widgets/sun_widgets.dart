@@ -90,17 +90,21 @@ class SunSectionHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.only(top: 14, bottom: 7),
+        padding: const EdgeInsets.only(top: 16, bottom: 9),
         child: Row(children: [
           Expanded(
               child:
-                  Text(title, style: Theme.of(context).textTheme.titleLarge)),
+                  Text(title, style: Theme.of(context).textTheme.titleMedium)),
           if (trailing != null) trailing!,
           if (onAction != null)
             TextButton(
               onPressed: onAction,
               style: TextButton.styleFrom(
                   minimumSize: const Size(0, SunButtonHeight.small),
+                  textStyle: Theme.of(context)
+                      .textTheme
+                      .bodyMedium
+                      ?.copyWith(fontSize: 13, fontWeight: FontWeight.w600),
                   tapTargetSize: MaterialTapTargetSize.shrinkWrap),
               child: Text(actionLabel),
             ),
@@ -189,6 +193,9 @@ class SunConfirmDialog extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => AlertDialog(
+        backgroundColor: SunColors.surface,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+        titleTextStyle: Theme.of(context).textTheme.titleLarge,
         title: Text(title),
         content: Text(message),
         actions: [

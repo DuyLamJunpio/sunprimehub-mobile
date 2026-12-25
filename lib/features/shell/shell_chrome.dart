@@ -141,10 +141,10 @@ class HubTopBar extends StatelessWidget implements PreferredSizeWidget {
           if (leading != null) ...[leading!, const SizedBox(width: 9)],
           Expanded(
               child: DefaultTextStyle.merge(
-            style: const TextStyle(
+            style: TextStyle(
                 color: SunColors.ink,
                 fontWeight: FontWeight.w700,
-                fontSize: 21),
+                fontSize: onBack == null ? 20 : 16),
             child: title,
           )),
           if (onAI != null)

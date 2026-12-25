@@ -1,7 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:sunprimehub_mobile/app.dart';
-import 'package:sunprimehub_mobile/core/flutter_ui.dart' show Scrollable, Size;
+import 'package:sunprimehub_mobile/core/flutter_ui.dart'
+    show Offset, Scrollable, Size;
 import 'package:sunprimehub_mobile/core/preferences.dart';
 import 'package:sunprimehub_mobile/data/hub_repository.dart';
 import 'package:sunprimehub_mobile/features/shell/shell_chrome.dart';
@@ -42,9 +43,12 @@ void main() {
       of: find.byType(DashboardPage),
       matching: find.byType(Scrollable),
     );
-    await tester.scrollUntilVisible(find.text('Soạn hồ sơ thành lập'), 120,
-        scrollable: dashboardScroll);
-    await tester.tap(find.text('Soạn hồ sơ thành lập'));
+    final task = find.text('Soạn hồ sơ thành lập');
+    if (task.hitTestable().evaluate().isEmpty) {
+      await tester.drag(dashboardScroll, const Offset(0, -220));
+      await tester.pumpAndSettle();
+    }
+    await tester.tap(task.hitTestable());
     await tester.pumpAndSettle();
     expect(find.text('Chi tiết hồ sơ'), findsOneWidget);
     await tester.tap(tab('Công việc'));

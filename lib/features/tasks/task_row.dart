@@ -16,9 +16,14 @@ class TaskRow extends StatelessWidget {
     final done = task.status == TaskStatus.hoanThanh;
     final due = task.dueAt;
     final overdue = !done && due != null && due.isBefore(now);
+    final secondary = due == null || DateUtils.isSameDay(due, now)
+        ? null
+        : formatShort(due).split(' ').first;
     return SunListRow(
       onTap: onTap,
       title: task.title,
+      minHeight: 68,
+      titleDecoration: done ? TextDecoration.lineThrough : null,
       subtitle: task.customerName,
       leading: Container(
         width: 21,
@@ -36,13 +41,15 @@ class TaskRow extends StatelessWidget {
       ),
       trailing: due == null
           ? const SizedBox.shrink()
-          : Text(
-              formatTime(due),
-              style: TextStyle(
-                  color: overdue ? SunColors.danger : SunColors.inkMuted,
-                  fontSize: 12,
-                  fontWeight: FontWeight.w600),
-            ),
+          : Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
+              Text(formatTime(due),
+                  style: TextStyle(
+                      color: overdue ? SunColors.danger : SunColors.inkMuted,
+                      fontSize: 12,
+                      fontWeight: FontWeight.w600)),
+              if (secondary != null)
+                Text(secondary, style: Theme.of(context).textTheme.bodySmall),
+            ]),
     );
   }
 }

@@ -61,7 +61,10 @@ class _TimelineStep extends StatelessWidget {
       if (current)
         TextButton.icon(
           onPressed: () => _open(context, step.title, stepText),
-          style: TextButton.styleFrom(padding: EdgeInsets.zero),
+          style: TextButton.styleFrom(
+              padding: EdgeInsets.zero,
+              visualDensity: VisualDensity.compact,
+              tapTargetSize: MaterialTapTargetSize.shrinkWrap),
           icon: const Icon(Icons.arrow_forward, size: 16),
           label: const Text('Xem chi tiết'),
         ),
@@ -128,13 +131,13 @@ class _TimelineStep extends StatelessWidget {
                   child: row),
             if (payment != null)
               SunCard(
-                color: const Color(0xFFFFF7E8),
-                borderColor: const Color(0xFFFFF7E8),
+                color: SunColors.successSoft,
+                borderColor: SunColors.successSoft,
                 padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 9),
                 child: Text(
                     'Đợt ${step.paymentSequence} · Đã thu ${formatVnd(payment)}',
                     style: const TextStyle(
-                        color: SunColors.warning, fontSize: 12)),
+                        color: SunColors.success, fontSize: 12)),
               ),
             if (blocker != null)
               Padding(

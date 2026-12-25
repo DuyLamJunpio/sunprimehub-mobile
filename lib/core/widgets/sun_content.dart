@@ -40,17 +40,21 @@ class SunListRow extends StatelessWidget {
       this.subtitle,
       this.leading,
       this.trailing,
+      this.minHeight = 61,
+      this.titleDecoration,
       this.onTap});
   final String title;
   final String? subtitle;
   final Widget? leading, trailing;
+  final double minHeight;
+  final TextDecoration? titleDecoration;
   final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) => InkWell(
         onTap: onTap,
         child: ConstrainedBox(
-          constraints: const BoxConstraints(minHeight: 61),
+          constraints: BoxConstraints(minHeight: minHeight),
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
             child: Row(children: [
@@ -60,8 +64,11 @@ class SunListRow extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                     Text(title,
-                        style: const TextStyle(
-                            fontWeight: FontWeight.w700, fontSize: 14)),
+                        style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                            decoration: titleDecoration,
+                            color: titleDecoration == null
+                                ? null
+                                : SunColors.inkMuted)),
                     if (subtitle != null) ...[
                       const SizedBox(height: 3),
                       Text(subtitle!,

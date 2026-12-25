@@ -1,5 +1,28 @@
 # Tiến độ SunPrimeHub Mobile
 
+## M1-UI-b · 26/12/2026
+
+Ảnh golden ở [test/goldens/images](../test/goldens/images). Hai thư mục [iPhone 390 × 844](../test/goldens/images/iphone) và [Android 412 × 915](../test/goldens/images/android) có cùng thứ tự màn. Chạy `flutter test --update-goldens test/goldens` để sinh PNG. Golden dùng Roboto và Material Icons có sẵn trong Flutter SDK, không cần emulator.
+
+### Đối chiếu với bản mẫu v1.2
+
+Đọc HTML/CSS và so với PNG ở hai kích thước. Các màn giữ nền `#f5f7fb`, xanh `#255ce0`, thẻ 16 px, ô 12–13 px, đệm ngang 16 px và khe giữa các khối chính 11–18 px. Tiêu đề cấp trang và mục dùng 20/16 px, nội dung và nhãn dùng 14/13 px, chữ phụ 12 px.
+
+| Màn | Lệch | Đã sửa / chấp nhận |
+|---|---|---|
+| Tổng quan | Tiêu đề chung 21 px và hàng việc 61 px | Đã chỉnh tiêu đề và hàng việc. Thứ tự thẻ tiến độ → thao tác nhanh → lịch → việc → hồ sơ đúng mẫu. Thẻ 150 px bo 21 px, giữ minh họa mặt trời và đồi góc phải. |
+| Công việc · danh sách | Hàng việc 61 px, thiếu ngày khi hạn nằm ngoài hôm nay, chip khó đọc trong golden | Đã chỉnh hàng ≥ 68 px, thêm ngày, gạch việc đã xong và dùng font kế thừa cho chip 13 px. Giữ bốn bộ lọc M1. |
+| Công việc · Kanban | Chiều cao thẻ việc và font chip theo danh sách. Mẫu đặt chiều rộng cột theo phần trăm | Đã đồng bộ hàng việc và chip. Chấp nhận cột 288 px theo chỉ thị M1-UI. |
+| Chi tiết hồ sơ · Quy trình | Thẻ đợt đã thu dùng màu cảnh báo, tên dịch vụ 18 px | Đã đổi đợt đã thu sang xanh lá và tên dịch vụ 16 px. Giữ thẻ đầu → tab → dòng thời gian → nhánh chặn. |
+| Lịch · Ngày | Mũi tên bộ lọc nguồn thiếu glyph. Mẫu xếp các hẹn liền nhau | Đã dùng icon cho bộ lọc. Chấp nhận lưới giờ của M1, giữ thứ tự dải ngày → mốc trong ngày → lịch theo giờ. |
+| Tin nhắn | Mẫu có danh sách hội thoại | Chấp nhận mục AI ghim cùng trạng thái trống theo mốc M1. |
+| Trợ lý AI | Mẫu mô phỏng trả lời và soạn nháp | Chấp nhận chọn ngữ cảnh, gợi ý và ô nhập với trạng thái chờ backend. |
+| Thêm | Mẫu có nhóm Bản mô phỏng | Chấp nhận nhóm cài đặt app sau hai nhóm nghiệp vụ. |
+| Thông báo | Mẫu đặt thao tác đã xem trên thanh đầu | Chấp nhận thao tác cạnh nhóm Hôm nay và chấm chưa đọc trên mỗi hàng. |
+| Hộp thoại xác nhận | Nền ám tím, bo 28 px theo Material | Đã đổi nền trắng, bo 18 px và tiêu đề 20 px. Giữ hai nút, ưu tiên focus nút «Quay lại kiểm tra». |
+| Trống | Mẫu dùng dòng chữ đơn | Chấp nhận thẻ 16 px với biểu tượng và thông báo theo ngữ cảnh. |
+| Mất mạng | Bản mẫu không có màn riêng | Dải mất kết nối dùng tông đỏ nhạt, chữ 13 px và đệm 11–16 px. |
+
 ## M1-UI · 26/12/2026
 
 Nhánh `feat/ui-m1` bắt đầu từ `main` cục bộ tại `554685a4`, gồm commit bổ sung `AGENTS.md` sau `2ba56f83`.

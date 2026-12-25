@@ -92,9 +92,9 @@ class _FlowHeader extends StatelessWidget {
         ]),
         const SizedBox(height: 12),
         Text(summary.serviceName,
-            style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
+            style: Theme.of(context).textTheme.titleMedium),
         Text(summary.customerName, style: small),
-        const SizedBox(height: 10),
+        const SizedBox(height: 12),
         Row(children: [
           Expanded(child: Text('Tiến độ hồ sơ', style: small)),
           Text('${summary.completedSteps}/${summary.totalSteps} bước',

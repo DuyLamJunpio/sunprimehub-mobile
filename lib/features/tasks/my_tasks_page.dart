@@ -2,6 +2,7 @@ import '../../core/flutter_ui.dart';
 
 import '../../core/theme/sun_theme.dart';
 import '../../core/widgets/sun_content.dart';
+import '../../core/widgets/sun_filter_strip.dart';
 import '../../core/widgets/sun_widgets.dart';
 import '../../data/hub_repository.dart';
 import '../cases/case_row.dart';
@@ -78,35 +79,16 @@ class _MyTasksPageState extends State<MyTasksPage> {
           return ListView(
               padding: const EdgeInsets.fromLTRB(16, 1, 16, 20),
               children: [
-                SingleChildScrollView(
-                  scrollDirection: Axis.horizontal,
-                  child: Row(children: [
-                    for (final (filter, label) in [
-                      (_Filter.mine, 'Của tôi'),
-                      (_Filter.today, 'Hôm nay'),
-                      (
-                        _Filter.overdue,
-                        overdue == 0 ? 'Quá hạn' : 'Quá hạn $overdue'
-                      ),
-                      (_Filter.done, 'Đã xong'),
-                    ])
-                      Padding(
-                        padding: const EdgeInsets.only(right: 7),
-                        child: ChoiceChip(
-                          label: Text(label),
-                          selected: _filter == filter,
-                          showCheckmark: false,
-                          selectedColor: SunColors.primary,
-                          backgroundColor: Colors.white,
-                          labelStyle: TextStyle(
-                              color: _filter == filter
-                                  ? Colors.white
-                                  : SunColors.ink),
-                          shape: const StadiumBorder(),
-                          onSelected: (_) => setState(() => _filter = filter),
-                        ),
-                      ),
-                  ]),
+                SunFilterStrip(
+                  labels: [
+                    'Của tôi',
+                    'Hôm nay',
+                    overdue == 0 ? 'Quá hạn' : 'Quá hạn $overdue',
+                    'Đã xong',
+                  ],
+                  selected: _filter.index,
+                  onSelect: (index) =>
+                      setState(() => _filter = _Filter.values[index]),
                 ),
                 const SizedBox(height: 8),
                 SunListCard(children: [

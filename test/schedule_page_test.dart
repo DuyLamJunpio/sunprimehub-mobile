@@ -25,12 +25,12 @@ void main() {
     await render(tester, FakeHubRepository());
     expect(find.text('Tháng 12, 2026'), findsOneWidget);
     expect(find.text('Thu đợt 2'), findsOneWidget);
-    await tester.tap(find.text('Tất cả nguồn ▾'));
+    await tester.tap(find.text('Tất cả nguồn'));
     await tester.pumpAndSettle();
     expect(find.text('Hợp đồng'), findsOneWidget);
     await tester.tap(find.text('Hạn thu'));
     await tester.pumpAndSettle();
-    expect(find.text('Hạn thu ▾'), findsOneWidget);
+    expect(find.text('Hạn thu'), findsOneWidget);
     expect(find.text('Bổ sung CCCD'), findsNothing);
     await tester.tap(find.text('Tháng'));
     await tester.pumpAndSettle();
