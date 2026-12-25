@@ -3,6 +3,7 @@ import 'package:package_info_plus/package_info_plus.dart';
 
 import '../../core/app_config.dart';
 import '../../core/preferences.dart';
+import '../../core/widgets/sun_widgets.dart';
 
 /// Bảng cài đặt của ứng dụng (không phải «Cài đặt» của ERP, phần đó ở web).
 class SettingsSheet extends StatelessWidget {
@@ -81,7 +82,11 @@ class SettingsSheet extends StatelessWidget {
                 title: const Text('Đăng xuất và xoá phiên trên máy'),
                 subtitle:
                     const Text('Xoá cookie đăng nhập đã lưu trong ứng dụng.'),
-                onTap: () => _confirmClearSession(context),
+                onTap: () async {
+                  final cleared =
+                      await confirmClearSession(context, onClearSession);
+                  if (cleared && context.mounted) Navigator.pop(context);
+                },
               ),
               const Divider(height: 24),
               FutureBuilder<PackageInfo>(
@@ -106,32 +111,52 @@ class SettingsSheet extends StatelessWidget {
     );
   }
 
-  Future<void> _confirmClearSession(BuildContext context) async {
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (dialogContext) => AlertDialog(
-        title: const Text('Đăng xuất?'),
-        content: const Text(
-          'Bạn sẽ cần đăng nhập lại SunPrimeHub trên thiết bị này.',
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(dialogContext, false),
-            child: const Text('Huỷ'),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.pop(dialogContext, true),
-            child: const Text('Đăng xuất'),
-          ),
-        ],
-      ),
+  static Future<void> showServer(
+          BuildContext context, AppPreferences preferences) =>
+      SunBottomSheet.show<void>(
+        context,
+        title: 'Đổi máy chủ',
+        child: Builder(
+            builder: (context) => Column(children: [
+                  const Text(
+                      'Đổi máy chủ sẽ tải lại trang và cần đăng nhập lại.'),
+                  for (final env in AppEnvironment.available)
+                    ListTile(
+                      contentPadding: EdgeInsets.zero,
+                      title: Text(env.label),
+                      trailing: preferences.environmentKey == env.key
+                          ? const Icon(Icons.check)
+                          : null,
+                      onTap: () {
+                        Navigator.of(context).pop();
+                        preferences.setEnvironment(env.key);
+                      },
+                    ),
+                ])),
+      );
+
+  static Future<bool> confirmClearSession(
+    BuildContext context,
+    Future<void> Function() clearSession,
+  ) async {
+    final confirmed = await SunConfirmDialog.show(
+      context,
+      title: 'Đăng xuất?',
+      message: 'Bạn sẽ cần đăng nhập lại SunPrimeHub trên thiết bị này.',
+      confirmLabel: 'Đăng xuất',
     );
-    if (confirmed != true) {
-      return;
-    }
-    await onClearSession();
-    if (context.mounted) {
-      Navigator.pop(context);
+    if (!confirmed || !context.mounted) return false;
+    try {
+      await clearSession();
+      return true;
+    } catch (_) {
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+              content: Text('Không xoá được phiên. Vui lòng thử lại.')),
+        );
+      }
+      return false;
     }
   }
 }

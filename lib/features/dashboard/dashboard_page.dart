@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../core/theme/sun_theme.dart';
+import '../../core/app_config.dart';
 import '../../core/widgets/sun_content.dart';
 import '../../core/widgets/sun_widgets.dart';
 import '../../data/hub_repository.dart';
@@ -94,7 +95,7 @@ class _DashboardPageState extends State<DashboardPage> {
                       label: 'Phê duyệt',
                       tone: SunTone.success,
                       count: widget.repository.pendingApprovals,
-                      onTap: () => widget.onWeb('/de-nghi-thanh-toan')),
+                      onTap: () => widget.onWeb(HubPaths.approvals)),
                   _QuickAction(
                       icon: Icons.account_balance_wallet_outlined,
                       label: 'Công nợ',

@@ -15,6 +15,7 @@ import '../notifications/notifications_page.dart';
 import '../inbox/ai_page.dart';
 import '../inbox/inbox_page.dart';
 import '../schedule/schedule_page.dart';
+import '../settings/more_page.dart';
 import '../tasks/my_tasks_page.dart';
 import 'hub_web_view.dart';
 import 'shell_chrome.dart';
@@ -68,6 +69,14 @@ class _AppShellState extends State<AppShell> {
         MyCasesPage(repository: widget.repository, onCase: _openCase),
       );
 
+  Future<void> _clearSession() async {
+    // Đóng các màn web để tránh quay lại nội dung của phiên cũ.
+    for (final navigator in _navigators.values) {
+      navigator.currentState?.popUntil((route) => route.isFirst);
+    }
+    await HubWebView.clearStoredSession();
+  }
+
   void _openCase(CaseSummary item) => _openCaseCode(item.code);
 
   void _openCaseCode(String code) => _openSubpage('Chi tiết hồ sơ',
@@ -117,12 +126,16 @@ class _AppShellState extends State<AppShell> {
             onTask: _openTask,
             onCase: _openCase,
             onCases: _openCases,
-            onApprovals: () => _openWeb('/de-nghi-thanh-toan'),
+            onApprovals: () => _openWeb(HubPaths.approvals),
           ),
         HubTab.calendar => SchedulePage(repository: widget.repository),
         HubTab.inbox => InboxPage(onAI: _openAI),
-        HubTab.more =>
-          MyCasesPage(repository: widget.repository, onCase: _openCase),
+        HubTab.more => MorePage(
+            repository: widget.repository,
+            preferences: widget.preferences,
+            onWeb: _openWeb,
+            onClearSession: _clearSession,
+          ),
       };
 
   Widget _root(HubTab tab) => Scaffold(

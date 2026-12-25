@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -26,16 +27,24 @@ class HubWebView extends StatefulWidget {
 
   final Uri? initialUri;
 
+  static Future<void> clearStoredSession(
+      [WebViewController? controller]) async {
+    final session = controller ?? WebViewController();
+    await WebViewCookieManager().clearCookies();
+    await session.clearCache();
+    await session.clearLocalStorage();
+  }
+
   @override
   State<HubWebView> createState() => _HubWebViewState();
 }
 
 class _HubWebViewState extends State<HubWebView> {
   late final WebViewController _controller;
-  final WebViewCookieManager _cookies = WebViewCookieManager();
 
   int _progress = 0;
   bool _loadFailed = false;
+  bool _hasWebHistory = false;
   String? _title;
 
   @override
@@ -46,17 +55,25 @@ class _HubWebViewState extends State<HubWebView> {
       ..setBackgroundColor(Colors.white)
       ..setNavigationDelegate(
         NavigationDelegate(
-          onProgress: (value) => setState(() => _progress = value),
-          onPageStarted: (_) => setState(() => _loadFailed = false),
+          onProgress: (value) {
+            if (mounted) setState(() => _progress = value);
+          },
+          onPageStarted: (_) {
+            if (mounted) setState(() => _loadFailed = false);
+          },
           onPageFinished: (_) async {
             final title = await _controller.getTitle();
+            final hasHistory = await _controller.canGoBack();
             if (mounted) {
-              setState(() => _title = title);
+              setState(() {
+                _title = title;
+                _hasWebHistory = hasHistory;
+              });
             }
           },
           onWebResourceError: (error) {
             // Chỉ coi là lỗi trang khi khung chính không tải được.
-            if (error.isForMainFrame ?? true) {
+            if (mounted && (error.isForMainFrame ?? true)) {
               setState(() => _loadFailed = true);
             }
           },
@@ -116,9 +133,7 @@ class _HubWebViewState extends State<HubWebView> {
       );
 
   Future<void> _clearSession() async {
-    await _cookies.clearCookies();
-    await _controller.clearCache();
-    await _controller.clearLocalStorage();
+    await HubWebView.clearStoredSession(_controller);
     await _controller.loadRequest(
       widget.environment.startUri.replace(path: HubPaths.login),
     );
@@ -139,7 +154,7 @@ class _HubWebViewState extends State<HubWebView> {
     final title = _title == null || _title!.isEmpty ? 'SunPrimeHub' : _title!;
 
     return PopScope(
-      canPop: false,
+      canPop: Platform.isIOS || !_hasWebHistory,
       onPopInvokedWithResult: (didPop, _) {
         if (!didPop) {
           unawaited(_onBack());

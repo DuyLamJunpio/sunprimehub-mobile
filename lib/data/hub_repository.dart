@@ -239,15 +239,31 @@ class NotificationItem {
 }
 
 /// Cổng dữ liệu của các màn gốc. M0 chỉ có bản giả lập; M1 thêm bản API.
+enum HubModule {
+  customers,
+  crm,
+  quotes,
+  contracts,
+  cases,
+  documents,
+  approvals,
+  debt
+}
+
 class HubProfile {
   const HubProfile(
-      {required this.name, required this.shortName, required this.role});
+      {required this.name,
+      required this.shortName,
+      required this.role,
+      this.modules = const {}});
   final String name, shortName, role;
+  final Set<HubModule> modules;
 }
 
 abstract class HubRepository {
   DateTime get now;
   HubProfile? get profile;
+  Future<HubProfile?> loadProfile() async => profile;
   int get pendingApprovals;
 
   Future<List<TaskItem>> myTasks();

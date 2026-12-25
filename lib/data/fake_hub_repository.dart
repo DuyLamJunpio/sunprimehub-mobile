@@ -1,7 +1,7 @@
 part of 'hub_repository.dart';
 
 /// Dữ liệu mẫu hư cấu để dựng và xem giao diện khi chưa có API.
-class FakeHubRepository implements HubRepository {
+class FakeHubRepository extends HubRepository {
   FakeHubRepository({DateTime? now})
       : _now = now ?? DateTime(2026, 12, 25, 9, 41) {
     _notifications = _seedNotifications();
@@ -18,6 +18,7 @@ class FakeHubRepository implements HubRepository {
         name: 'Nguyễn Minh Anh',
         shortName: 'Minh Anh',
         role: 'Quản lý dịch vụ · SunPrime',
+        modules: {...HubModule.values},
       );
 
   @override
