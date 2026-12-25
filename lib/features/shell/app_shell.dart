@@ -114,7 +114,7 @@ class _AppShellState extends State<AppShell> {
             onCases: _openCases,
             onApprovals: () => _openWeb('/de-nghi-thanh-toan'),
           ),
-        HubTab.calendar => SchedulePage(onOpenPath: _openWeb),
+        HubTab.calendar => SchedulePage(repository: widget.repository),
         HubTab.inbox => const SizedBox.expand(),
         HubTab.more =>
           MyCasesPage(repository: widget.repository, onCase: _openCase),

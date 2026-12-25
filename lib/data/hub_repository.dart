@@ -97,9 +97,13 @@ Map<TaskBucket, List<TaskItem>> groupTasks(
 }
 
 enum ScheduleKind {
-  lich('Lịch'),
-  viec('Việc theo hạn'),
-  hanPhapLy('Hạn pháp lý');
+  lich('Lịch nội bộ'),
+  crm('Hoạt động CRM'),
+  buocHoSo('Bước hồ sơ'),
+  viec('Việc con'),
+  hanThu('Hạn thu'),
+  banGiao('Bàn giao'),
+  hopDong('Hợp đồng');
 
   const ScheduleKind(this.label);
 

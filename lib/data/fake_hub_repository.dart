@@ -74,56 +74,35 @@ class FakeHubRepository implements HubRepository {
   @override
   Future<List<ScheduleEntry>> schedule(DateTime from, DateTime to) async {
     await Future<void>.delayed(_latency);
-    final all = [
-      ScheduleEntry(
-        id: 1,
-        title: 'Tư vấn thành lập doanh nghiệp',
-        start: _day(0, 10),
-        end: _day(0, 10, 45),
-        kind: ScheduleKind.lich,
-        location: 'Công ty An Phú · Hoạt động CRM',
-      ),
-      ScheduleEntry(
-        id: 2,
-        title: 'Gặp khách Ánh Dương ký hồ sơ',
-        start: _day(0, 14),
-        end: _day(0, 15),
-        kind: ScheduleKind.lich,
-        location: '12 Nguyễn Huệ',
-      ),
-      ScheduleEntry(
-        id: 3,
-        title: 'Bận',
-        start: _day(0, 10),
-        end: _day(0, 11),
-        kind: ScheduleKind.lich,
-        masked: true,
-      ),
-      ScheduleEntry(
-        id: 4,
-        title: 'Hạn nộp hồ sơ HS-261126-10',
-        start: _day(1, 0),
-        end: _day(1, 23, 59),
-        kind: ScheduleKind.hanPhapLy,
-      ),
-      ScheduleEntry(
-        id: 5,
-        title: 'Khắc dấu Hoa Mai',
-        start: _day(2, 9),
-        end: _day(2, 10),
-        kind: ScheduleKind.viec,
-      ),
-      ScheduleEntry(
-        id: 6,
-        title: 'Khám sức khoẻ định kỳ',
-        start: _day(4, 7, 30),
-        end: _day(4, 11),
-        kind: ScheduleKind.lich,
-        isPrivate: true,
-      ),
+    const rows = [
+      ('Tư vấn thành lập doanh nghiệp', 0, 10, 0, 10, 45, ScheduleKind.crm, 0),
+      ('Họp nhóm dịch vụ', 0, 13, 30, 14, 30, ScheduleKind.lich, -1),
+      ('Trao đổi chứng từ', 0, 15, 0, 16, 0, ScheduleKind.crm, 1),
+      ('Tư vấn đăng ký hộ kinh doanh', 1, 9, 0, 10, 0, ScheduleKind.crm, 2),
+      ('Rà soát hồ sơ', -1, 14, 0, 15, 0, ScheduleKind.lich, 0),
+      ('Họp đầu tuần', 3, 9, 0, 10, 0, ScheduleKind.lich, -1),
+      ('Thu đợt 2', 0, 0, 0, 24, 0, ScheduleKind.hanThu, 1),
+      ('Bàn giao kết quả', 1, 0, 0, 24, 0, ScheduleKind.banGiao, 2),
+      ('Hết hạn hợp đồng', 2, 0, 0, 24, 0, ScheduleKind.hopDong, 0),
+      ('Bổ sung CCCD', 0, 0, 0, 24, 0, ScheduleKind.viec, 0),
+      ('Hạn soạn hồ sơ', 0, 0, 0, 24, 0, ScheduleKind.buocHoSo, 0),
     ];
-    return all
-        .where((e) => !e.end.isBefore(from) && e.start.isBefore(to))
+    final entries = [
+      for (final (
+            index,
+            (title, day, hour, minute, endHour, endMinute, source, client)
+          ) in rows.indexed)
+        ScheduleEntry(
+          id: index + 1,
+          title: title,
+          start: _day(day, hour, minute),
+          end: _day(day, endHour, endMinute),
+          kind: source,
+          location: client < 0 ? null : '${_clients[client]} · ${source.label}',
+        ),
+    ];
+    return entries
+        .where((entry) => entry.end.isAfter(from) && entry.start.isBefore(to))
         .toList()
       ..sort((a, b) => a.start.compareTo(b.start));
   }
