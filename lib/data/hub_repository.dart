@@ -219,7 +219,7 @@ class NotificationItem {
     this.isRead = false,
   });
 
-  final int id;
+  final String id;
   final String title;
   final String body;
   final DateTime at;
@@ -276,7 +276,9 @@ abstract class HubRepository {
 
   Future<List<NotificationItem>> notifications();
 
-  Future<void> markNotificationRead(int id);
+  Future<void> markNotificationRead(String id);
+
+  Future<void> markAllNotificationsRead();
 
   /// Số thông báo chưa đọc, để vẽ huy hiệu trên tab.
   ValueListenable<int> get unreadCount;

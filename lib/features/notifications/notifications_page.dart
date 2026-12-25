@@ -1,13 +1,14 @@
 import 'package:flutter/material.dart';
 
 import '../../core/theme/sun_theme.dart';
+import '../../core/widgets/sun_content.dart';
 import '../../core/widgets/sun_widgets.dart';
 import '../../data/hub_repository.dart';
 
-/// «Thông báo»: chưa đọc nổi bật, bấm vào đánh dấu đã đọc và mở trang liên quan.
 class NotificationsPage extends StatefulWidget {
-  const NotificationsPage({super.key, required this.onOpenPath});
-
+  const NotificationsPage(
+      {super.key, required this.repository, required this.onOpenPath});
+  final HubRepository repository;
   final ValueChanged<String> onOpenPath;
 
   @override
@@ -15,150 +16,108 @@ class NotificationsPage extends StatefulWidget {
 }
 
 class _NotificationsPageState extends State<NotificationsPage> {
-  late Future<List<NotificationItem>> _future;
+  late Future<List<NotificationItem>> _future =
+      widget.repository.notifications();
+  bool _saving = false;
 
-  @override
-  void initState() {
-    super.initState();
-    _future = Future.value(const <NotificationItem>[]);
-  }
+  void _reload() => setState(() {
+        _future = widget.repository.notifications();
+      });
 
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    _future = HubScope.of(context).notifications();
-  }
-
-  Future<void> _refresh() async {
-    final next = HubScope.of(context).notifications();
-    setState(() => _future = next);
-    await next;
-  }
-
-  Future<void> _open(NotificationItem item) async {
-    if (!item.isRead) {
-      await HubScope.of(context).markNotificationRead(item.id);
-      if (mounted) {
-        await _refresh();
+  Future<void> _markSeen({NotificationItem? item}) async {
+    if (_saving) return;
+    setState(() => _saving = true);
+    try {
+      if (item == null) {
+        await widget.repository.markAllNotificationsRead();
+      } else if (!item.isRead) {
+        await widget.repository.markNotificationRead(item.id);
       }
+      if (!mounted) return;
+      _reload();
+      if (item != null) widget.onOpenPath(item.webPath);
+    } catch (_) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+              content:
+                  Text('Không đánh dấu được thông báo. Vui lòng thử lại.')),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _saving = false);
     }
-    widget.onOpenPath(item.webPath);
   }
 
   @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(title: const Text('Thông báo')),
-      body: FutureBuilder<List<NotificationItem>>(
+  Widget build(BuildContext context) => SunAsyncContent(
         future: _future,
-        builder: (context, snapshot) {
-          if (snapshot.connectionState != ConnectionState.done) {
-            return const Center(child: CircularProgressIndicator());
-          }
-          final items = snapshot.data ?? const <NotificationItem>[];
-          if (items.isEmpty) {
-            return const SunEmptyState(
-              icon: Icons.notifications_none,
-              title: 'Chưa có thông báo',
-              message:
-                  'Nhắc việc, nhắc lịch và biến động công nợ sẽ hiện ở đây.',
-            );
-          }
-          final unread = items.where((n) => !n.isRead).toList();
-          final read = items.where((n) => n.isRead).toList();
-          return RefreshIndicator(
-            onRefresh: _refresh,
-            child: ListView(
-              padding: const EdgeInsets.only(bottom: SunSpacing.xl),
+        onRetry: _reload,
+        builder: (context, entries) {
+          final today = entries.where(
+              (item) => DateUtils.isSameDay(widget.repository.now, item.at));
+          final older = entries.where(
+              (item) => !DateUtils.isSameDay(widget.repository.now, item.at));
+          return ListView(
+              padding: const EdgeInsets.fromLTRB(16, 1, 16, 20),
               children: [
-                if (unread.isNotEmpty) ...[
-                  SunLegacySectionHeader(
-                    title: 'Chưa đọc',
-                    count: unread.length,
-                    tone: SunTone.primary,
+                SunSectionHeader(
+                  title: 'Hôm nay',
+                  trailing: TextButton.icon(
+                    icon: const Icon(Icons.done_all, size: 18),
+                    label: const Text('Đánh dấu đã xem'),
+                    onPressed: !_saving && entries.any((item) => !item.isRead)
+                        ? () => _markSeen()
+                        : null,
                   ),
-                  for (final n in unread)
-                    _NotificationTile(item: n, onTap: () => _open(n)),
+                ),
+                SunListCard(children: [
+                  if (today.isEmpty)
+                    SunEmptyState(
+                      icon: Icons.notifications_none,
+                      title: entries.isEmpty
+                          ? 'Chưa có thông báo.'
+                          : 'Hôm nay chưa có thông báo.',
+                    ),
+                  for (final item in today)
+                    _NoticeRow(item: item, onTap: () => _markSeen(item: item)),
+                ]),
+                if (older.isNotEmpty) ...[
+                  const SunSectionHeader(title: 'Trước đó'),
+                  SunListCard(children: [
+                    for (final item in older)
+                      _NoticeRow(
+                          item: item, onTap: () => _markSeen(item: item)),
+                  ]),
                 ],
-                if (read.isNotEmpty) ...[
-                  const SunLegacySectionHeader(title: 'Đã đọc'),
-                  for (final n in read)
-                    _NotificationTile(item: n, onTap: () => _open(n)),
-                ],
-              ],
-            ),
-          );
+              ]);
         },
-      ),
-    );
-  }
+      );
 }
 
-class _NotificationTile extends StatelessWidget {
-  const _NotificationTile({required this.item, required this.onTap});
-
+class _NoticeRow extends StatelessWidget {
+  const _NoticeRow({required this.item, required this.onTap});
   final NotificationItem item;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
     final (icon, tone) = switch (item.kind) {
-      NotificationKind.viec => (Icons.checklist_outlined, SunTone.warning),
-      NotificationKind.lich => (Icons.event_outlined, SunTone.primary),
-      NotificationKind.congNo => (Icons.payments_outlined, SunTone.success),
-      NotificationKind.heThong => (Icons.info_outline, SunTone.neutral),
+      NotificationKind.viec => (Icons.flag_outlined, SunTone.danger),
+      NotificationKind.lich => (Icons.calendar_today_outlined, SunTone.primary),
+      NotificationKind.congNo => (
+          Icons.account_balance_wallet_outlined,
+          SunTone.warning
+        ),
+      NotificationKind.heThong => (Icons.check_circle_outline, SunTone.success),
     };
-
-    return ListTile(
+    return SunListRow(
+      title: item.title,
+      subtitle: item.body,
       onTap: onTap,
-      tileColor: item.isRead ? null : SunColors.surface,
-      leading: CircleAvatar(
-        backgroundColor: tone.bg,
-        foregroundColor: tone.fg,
-        child: Icon(icon, size: 20),
-      ),
-      title: Text(
-        item.title,
-        style: theme.textTheme.titleSmall?.copyWith(
-          fontWeight: item.isRead ? FontWeight.w500 : FontWeight.w700,
-        ),
-      ),
-      subtitle: Text(
-        item.body,
-        maxLines: 2,
-        overflow: TextOverflow.ellipsis,
-        style: theme.textTheme.bodySmall?.copyWith(
-          color: item.isRead ? SunColors.inkMuted : SunColors.ink,
-        ),
-      ),
-      trailing: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        crossAxisAlignment: CrossAxisAlignment.end,
-        children: [
-          Text(_relative(item.at), style: theme.textTheme.labelSmall),
-          if (!item.isRead) ...[
-            const SizedBox(height: 6),
-            Container(
-              width: 8,
-              height: 8,
-              decoration: const BoxDecoration(
-                color: SunColors.primary,
-                shape: BoxShape.circle,
-              ),
-            ),
-          ],
-        ],
-      ),
+      leading: SunAvatar(icon: icon, tone: tone, radius: 12),
+      trailing:
+          item.isRead ? null : const Badge(backgroundColor: SunColors.primary),
     );
-  }
-
-  static String _relative(DateTime at) {
-    final diff = DateTime.now().difference(at);
-    if (diff.inMinutes < 1) return 'Vừa xong';
-    if (diff.inMinutes < 60) return '${diff.inMinutes} phút';
-    if (diff.inHours < 24) return '${diff.inHours} giờ';
-    if (diff.inDays < 7) return '${diff.inDays} ngày';
-    return formatShort(at).split(' ').first;
   }
 }

@@ -190,38 +190,36 @@ class FakeHubRepository extends HubRepository {
 
   List<NotificationItem> _seedNotifications() => [
         NotificationItem(
-          id: 1,
-          title: 'Việc quá hạn',
-          body: '«Soạn hồ sơ đăng ký kinh doanh» đã quá hạn 2 ngày.',
-          at: _now.subtract(const Duration(minutes: 20)),
+          id: '9d3b3b0e-6d7f-4f1a-9a3c-1f2e3d4c5b6a',
+          title: 'Một bước đang bị chặn',
+          body: 'Bổ sung CCCD người đại diện',
+          at: _day(0, 9, 20),
           kind: NotificationKind.viec,
-          webPath: '/ho-so/HS-261126-10#buoc-101',
+          webPath: '/ho-so/${_codes[0]}',
         ),
         NotificationItem(
-          id: 2,
-          title: 'Khách đã chuyển khoản',
-          body: 'Nguyễn Văn Bình thanh toán 2.000.000 đ (SePay).',
-          at: _now.subtract(const Duration(hours: 3)),
-          kind: NotificationKind.congNo,
-          webPath: '/thanh-toan?q=HS-261201-03',
+          id: '2824232d-42d8-4f8a-83bc-3b9cd9c4c39b',
+          title: 'Đề nghị duyệt',
+          body: '$pendingApprovals đề nghị đang chờ',
+          at: _day(0, 9),
+          kind: NotificationKind.heThong,
+          webPath: '/de-nghi',
         ),
         NotificationItem(
-          id: 3,
-          title: 'Nhắc lịch 14:00',
-          body: 'Gặp khách Ánh Dương ký hồ sơ tại 12 Nguyễn Huệ.',
-          at: _now.subtract(const Duration(hours: 5)),
+          id: '59479b38-2c66-47c0-ab5d-215c64ee142c',
+          title: 'Tư vấn thành lập doanh nghiệp',
+          body: '10:00 · An Phú',
+          at: _day(0, 8, 45),
           kind: NotificationKind.lich,
           webPath: '/thoi-gian-bieu',
-          isRead: true,
         ),
         NotificationItem(
-          id: 4,
-          title: 'Bảo trì hệ thống',
-          body: 'SunPrimeHub nâng cấp lúc 22:00 tối nay, gián đoạn 5 phút.',
-          at: _now.subtract(const Duration(days: 1)),
+          id: 'f0a68639-48a7-4b49-8ba5-89a114fa73c5',
+          title: 'Nhóm hồ sơ An Phú',
+          body: 'Trao đổi về hồ sơ',
+          at: _day(0, 8, 30),
           kind: NotificationKind.heThong,
-          webPath: '/',
-          isRead: true,
+          webPath: '/ho-so/${_codes[0]}',
         ),
       ];
 
@@ -232,11 +230,17 @@ class FakeHubRepository extends HubRepository {
   }
 
   @override
-  Future<void> markNotificationRead(int id) async {
+  Future<void> markNotificationRead(String id) async {
     _notifications = [
       for (final n in _notifications) n.id == id ? n.markRead() : n,
     ];
     _unread.value = _notifications.where((n) => !n.isRead).length;
+  }
+
+  @override
+  Future<void> markAllNotificationsRead() async {
+    _notifications = [for (final item in _notifications) item.markRead()];
+    _unread.value = 0;
   }
 
   @override

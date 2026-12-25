@@ -91,14 +91,15 @@ class _AppShellState extends State<AppShell> {
     }
   }
 
-  void _openSubpage(String title, Widget body) => _open(Builder(
+  void _openSubpage(String title, Widget body, {bool showAlerts = true}) =>
+      _open(Builder(
         builder: (context) => Scaffold(
           appBar: HubTopBar(
             title: Text(title, maxLines: 1, overflow: TextOverflow.ellipsis),
             onBack: () => Navigator.of(context).pop(),
             onAI: () => _openAI(
                 body is CaseFlowPage ? AiContext.caseFile : AiContext.overview),
-            onAlerts: _openAlerts,
+            onAlerts: showAlerts ? _openAlerts : null,
           ),
           body: body,
         ),
@@ -109,7 +110,23 @@ class _AppShellState extends State<AppShell> {
         .push(_route(AiPage(initialScope: scope)));
   }
 
-  void _openAlerts() => _open(NotificationsPage(onOpenPath: _openWeb));
+  void _openAlerts() => _openSubpage(
+        'Thông báo',
+        NotificationsPage(
+            repository: widget.repository, onOpenPath: _openNotificationTarget),
+        showAlerts: false,
+      );
+
+  void _openNotificationTarget(String path) {
+    final uri = Uri.parse(path);
+    if (uri.pathSegments case ['ho-so', final code]) {
+      _openCaseCode(code);
+    } else if (uri.path == '/thoi-gian-bieu') {
+      _switchTab(HubTab.calendar);
+    } else {
+      _openWeb(path);
+    }
+  }
 
   Widget _tabPage(HubTab tab) => switch (tab) {
         HubTab.dashboard => DashboardPage(
