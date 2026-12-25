@@ -214,6 +214,8 @@ abstract class HubRepository {
 
   /// Số thông báo chưa đọc, để vẽ huy hiệu trên tab.
   ValueListenable<int> get unreadCount;
+
+  ValueListenable<int> get unreadMessageCount;
 }
 
 /// Dữ liệu mẫu hư cấu để dựng và xem giao diện khi chưa có API.
@@ -226,6 +228,9 @@ class FakeHubRepository implements HubRepository {
   final DateTime _now;
   late List<NotificationItem> _notifications;
   final ValueNotifier<int> _unread = ValueNotifier<int>(0);
+
+  @override
+  final ValueListenable<int> unreadMessageCount = ValueNotifier<int>(0);
 
   static const Duration _latency = Duration(milliseconds: 250);
 

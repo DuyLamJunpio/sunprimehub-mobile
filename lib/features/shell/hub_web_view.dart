@@ -1,8 +1,6 @@
 import 'dart:async';
 
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 
@@ -20,14 +18,13 @@ class HubWebView extends StatefulWidget {
     super.key,
     required this.environment,
     required this.preferences,
-    this.openRequests,
+    this.initialUri,
   });
 
   final AppEnvironment environment;
   final AppPreferences preferences;
 
-  /// Yêu cầu mở trang từ các tab gốc (Việc, Lịch, Hồ sơ, Thông báo).
-  final ValueListenable<Uri?>? openRequests;
+  final Uri? initialUri;
 
   @override
   State<HubWebView> createState() => _HubWebViewState();
@@ -41,23 +38,9 @@ class _HubWebViewState extends State<HubWebView> {
   bool _loadFailed = false;
   String? _title;
 
-  void _onOpenRequest() {
-    final uri = widget.openRequests?.value;
-    if (uri != null && widget.environment.owns(uri)) {
-      unawaited(_controller.loadRequest(uri));
-    }
-  }
-
-  @override
-  void dispose() {
-    widget.openRequests?.removeListener(_onOpenRequest);
-    super.dispose();
-  }
-
   @override
   void initState() {
     super.initState();
-    widget.openRequests?.addListener(_onOpenRequest);
     _controller = WebViewController()
       ..setJavaScriptMode(JavaScriptMode.unrestricted)
       ..setBackgroundColor(Colors.white)
@@ -89,7 +72,8 @@ class _HubWebViewState extends State<HubWebView> {
     await _controller.setUserAgent(
       '$current ${AppEnvironment.userAgentSuffix}'.trim(),
     );
-    await _controller.loadRequest(widget.environment.startUri);
+    await _controller
+        .loadRequest(widget.initialUri ?? widget.environment.startUri);
   }
 
   Future<NavigationDecision> _decideNavigation(
@@ -145,8 +129,8 @@ class _HubWebViewState extends State<HubWebView> {
       await _controller.goBack();
       return;
     }
-    // Hết lịch sử: đưa ứng dụng về nền (Android), không đóng hẳn.
-    await SystemNavigator.pop();
+    // Hết lịch sử web: trở về màn hình đã mở liên kết.
+    if (mounted) Navigator.pop(context);
   }
 
   @override
@@ -169,12 +153,12 @@ class _HubWebViewState extends State<HubWebView> {
             overflow: TextOverflow.ellipsis,
             style: const TextStyle(fontSize: 16),
           ),
-          leading: IconButton(
-            tooltip: 'Trang chủ',
-            icon: const Icon(Icons.home_outlined),
-            onPressed: _goHome,
-          ),
           actions: [
+            IconButton(
+              tooltip: 'Trang chủ',
+              icon: const Icon(Icons.home_outlined),
+              onPressed: _goHome,
+            ),
             IconButton(
               tooltip: 'Tải lại',
               icon: const Icon(Icons.refresh),

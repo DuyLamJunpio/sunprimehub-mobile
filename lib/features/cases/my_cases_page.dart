@@ -42,35 +42,6 @@ class _MyCasesPageState extends State<MyCasesPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Hồ sơ của tôi'),
-        actions: [
-          IconButton(
-            tooltip: _hideDone ? 'Hiện hồ sơ đã xong' : 'Ẩn hồ sơ đã xong',
-            icon: Icon(_hideDone
-                ? Icons.visibility_off_outlined
-                : Icons.visibility_outlined),
-            onPressed: () => setState(() => _hideDone = !_hideDone),
-          ),
-        ],
-        bottom: PreferredSize(
-          preferredSize: const Size.fromHeight(56),
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(
-              SunSpacing.lg,
-              0,
-              SunSpacing.lg,
-              SunSpacing.sm,
-            ),
-            child: SearchBar(
-              hintText: 'Tìm mã hồ sơ, khách hàng…',
-              leading: const Icon(Icons.search),
-              elevation: WidgetStateProperty.all(0),
-              onChanged: (v) => setState(() => _query = v.trim().toLowerCase()),
-            ),
-          ),
-        ),
-      ),
       body: FutureBuilder<List<CaseSummary>>(
         future: _future,
         builder: (context, snapshot) {

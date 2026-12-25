@@ -5,7 +5,7 @@ import 'core/app_config.dart';
 import 'core/preferences.dart';
 import 'core/theme/sun_theme.dart';
 import 'data/hub_repository.dart';
-import 'features/home/home_shell.dart';
+import 'features/shell/app_shell.dart';
 import 'features/lock/biometric_gate.dart';
 
 class SunPrimeHubApp extends StatefulWidget {
@@ -45,7 +45,7 @@ class _SunPrimeHubAppState extends State<SunPrimeHubApp> {
           final environment = AppEnvironment.byKey(preferences.environmentKey);
           return BiometricGate(
             enabled: preferences.biometricLockEnabled,
-            child: HomeShell(
+            child: AppShell(
               key: ValueKey<String>(environment.key),
               environment: environment,
               preferences: preferences,

@@ -53,23 +53,6 @@ class _SchedulePageState extends State<SchedulePage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Lịch làm việc'),
-        actions: [
-          IconButton(
-            tooltip: 'Xem tuần trên web',
-            icon: const Icon(Icons.calendar_view_week_outlined),
-            onPressed: () => widget.onOpenPath('/thoi-gian-bieu'),
-          ),
-        ],
-      ),
-      floatingActionButton: FloatingActionButton.extended(
-        onPressed: () => widget.onOpenPath(
-          '/thoi-gian-bieu?tao=1&ngay=${_ymd(_selected)}',
-        ),
-        icon: const Icon(Icons.add),
-        label: const Text('Thêm mục'),
-      ),
       body: FutureBuilder<List<ScheduleEntry>>(
         future: _future,
         builder: (context, snapshot) {

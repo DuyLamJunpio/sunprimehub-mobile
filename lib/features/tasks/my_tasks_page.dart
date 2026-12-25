@@ -41,16 +41,6 @@ class _MyTasksPageState extends State<MyTasksPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Việc của tôi'),
-        actions: [
-          IconButton(
-            tooltip: 'Mở bảng Kanban',
-            icon: const Icon(Icons.view_kanban_outlined),
-            onPressed: () => widget.onOpenPath('/cong-viec/kanban'),
-          ),
-        ],
-      ),
       body: FutureBuilder<List<TaskItem>>(
         future: _future,
         builder: (context, snapshot) {
