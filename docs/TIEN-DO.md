@@ -22,6 +22,31 @@
 | Hộp thoại xác nhận | Nền ám tím, bo 28 px theo Material | Đã đổi nền trắng, bo 18 px và tiêu đề 20 px. Giữ hai nút, ưu tiên focus nút «Quay lại kiểm tra». |
 | Trống | Mẫu dùng dòng chữ đơn | Chấp nhận thẻ 16 px với biểu tượng và thông báo theo ngữ cảnh. |
 | Mất mạng | Bản mẫu không có màn riêng | Dải mất kết nối dùng tông đỏ nhạt, chữ 13 px và đệm 11–16 px. |
+| Hồ sơ dịch vụ | Mẫu đặt tên khách ở dòng chính và chỉ đánh dấu hồ sơ bị chặn | Đã thêm chip trạng thái, đưa tên dịch vụ lên trước, tiếp theo là khách, mã hồ sơ, tiến độ và badge. |
+| Khách hàng | Mẫu hiển thị mã KH ở dòng phụ | Đã dùng mã số thuế, số hồ sơ và nút gọi theo V3. Giữ ô tìm phía trên danh sách. |
+| Đề nghị duyệt | Mẫu mở hàng để xem và xử lý đề nghị | Đã giữ ba tab, đưa số tiền, mã hồ sơ, người đề nghị và thao tác lên hàng. Hai quyết định dùng hộp thoại của app và chỉ cập nhật mẫu. |
+| Công nợ | Mẫu có thẻ tổng với thanh đã thu, hàng theo đợt thu | Đã dùng hai thẻ tổng còn nợ / quá hạn và hàng theo hồ sơ. Số quá hạn hiển thị đỏ. |
+
+### Kiểm tra và bàn giao M1-UI-b
+
+| Mục | Commit | Kết quả |
+|---|---|---|
+| V1 | `e98d4a07be3e2f038aa6d90a39536edff1916970` | 24 PNG và 57 ca qua. |
+| V2 | `392c81f42df6465cc1574d4c5f02fe6deda9a3af` | Đối chiếu và sinh lại 24 PNG. 57 ca qua. |
+| V3 | `9db50741dc221de494eb33c4cf88759c357ff069` | Thêm 8 PNG. Mỗi màn mới có ca dữ liệu, trống và lỗi tải rồi thử lại. |
+| V4 | Commit cập nhật bảng này | Bản đồ màn và API dự kiến. Bộ kiểm cuối đạt 78/78 ca, gồm 32 golden. |
+
+- `flutter analyze` báo 0 lỗi, 0 cảnh báo, 0 info. `dart format --set-exit-if-changed lib test` đạt, 54 tệp không đổi.
+- Dữ liệu và hai quyết định duyệt chỉ tồn tại trong bộ nhớ của `FakeHubRepository`. Khi xác nhận, app hiện «Chờ backend». Các URL phát sinh ở [bản đồ màn](SCREEN-MAP.md) là đề xuất để chốt hợp đồng. Widget test kiểm tra đường dẫn chuyển vào `HubWebView`. Phiên đăng nhập web, trình gọi điện và dữ liệu máy chủ cần kiểm tra trên thiết bị.
+- Kiểm tra bằng Flutter test trên Windows. Không build APK, không thêm gói, không sửa `android/` hay `ios/`.
+
+Tệp thay đổi trong đợt:
+
+- `docs/SCREEN-MAP.md`, `docs/TIEN-DO.md`.
+- `lib/core/app_config.dart`, `lib/core/connectivity_banner.dart`, `lib/core/theme/sun_theme.dart`, các widget `sun_content.dart`, `sun_directory_content.dart`, `sun_filter_strip.dart`, `sun_tabs.dart`, `sun_widgets.dart`.
+- `lib/data/fake_hub_repository.dart`, `lib/data/hub_directory_models.dart`, `lib/data/hub_repository.dart`.
+- Trong `lib/features/`, các tệp màn hình `approvals/approvals_page.dart`, `cases/case_flow_page.dart`, `cases/case_timeline.dart`, `cases/my_cases_page.dart`, `customers/customers_page.dart`, `dashboard/dashboard_page.dart`, `finance/finance_page.dart`, `inbox/ai_page.dart`, `schedule/schedule_page.dart`, `settings/more_page.dart`, `shell/app_shell.dart`, `shell/hub_web_view.dart`, `shell/shell_chrome.dart`, `tasks/my_tasks_page.dart`, `tasks/task_row.dart`.
+- Trong `test/`, các tệp `app_shell_test.dart`, `dashboard_page_test.dart`, `directory_pages_test.dart`, `more_page_test.dart`, `schedule_page_test.dart`, `support/connectivity_mock.dart`, ba tệp Dart và 32 PNG trong `goldens/`.
 
 ## M1-UI · 26/12/2026
 
