@@ -5,7 +5,7 @@ web v2 (đã đáp ứng 390×844 và 320×700) cộng các tiện ích gốc: k
 Face ID, báo mất mạng, mở link ngoài và tệp tải về bằng ứng dụng hệ thống, nút
 Trang chủ / Tải lại, đổi máy chủ production ↔ staging.
 
-Kế hoạch đầy đủ và lý do chọn cách này: `docs/mobile/KE-HOACH.md`.
+Kế hoạch đầy đủ và lý do chọn cách này: `docs/KE-HOACH.md`.
 
 ## Cấu trúc
 
@@ -70,4 +70,4 @@ Ký Android bằng `android/key.properties` (đã bị `.gitignore` bỏ qua).
 - Cookie phiên dùng `same_site=lax` và `secure` trên production: WebView tải
   cùng host nên đăng nhập hoạt động như trình duyệt, không cần đổi cấu hình.
 - Chưa có API JSON hay token (Sanctum). Giai đoạn M1 cần thêm mới làm được
-  màn hình gốc; xem `docs/mobile/KE-HOACH.md`.
+  màn hình gốc; xem `docs/KE-HOACH.md`.
